@@ -13,6 +13,36 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    host: true,
+    port: 5173,
+    strictPort: false,
+    watch: {
+      ignored: [
+        '**/firmware/**',
+        '**/backend/**',
+        '**/dist/**',
+        '**/.git/**',
+        '**/.user_uploaded/**',
+      ],
+    },
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      'react-router',
+      'lucide-react',
+      'clsx',
+      'tailwind-merge',
+      'recharts',
+      'motion/react',
+      'firebase/app',
+      'firebase/database',
+      'qrcode.react',
+    ],
+  },
   build: {
     rollupOptions: {
       output: {
