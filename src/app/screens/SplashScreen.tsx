@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
+import logoImg from "../../assets/logo.png";
 import "./SplashScreen.css";
 
 type Phase = "logo" | "brand" | "tagline" | "loading" | "done";
@@ -136,25 +137,11 @@ export function SplashScreen() {
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
               className="splash-glow-ring"
             />
-            <svg className="splash-logo-svg" viewBox="0 0 68 68" fill="none">
-              {/* Greenhouse body */}
-              <rect x="9" y="30" width="50" height="32" rx="4" fill="white" fillOpacity="0.2" />
-              {/* Roof */}
-              <path d="M5 30L34 8L63 30" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              {/* Windows */}
-              <rect x="13" y="39" width="13" height="14" rx="3" fill="white" fillOpacity="0.55" />
-              <rect x="42" y="39" width="13" height="14" rx="3" fill="white" fillOpacity="0.55" />
-              {/* Door */}
-              <rect x="27" y="44" width="14" height="18" rx="3" fill="white" fillOpacity="0.75" />
-              {/* Leaf */}
-              <path
-                d="M34 13 C34 13, 43 19, 43 27 C43 31.5, 39 35, 34 35 C29 35, 25 31.5, 25 27 C25 19, 34 13, 34 13Z"
-                fill="white"
-                fillOpacity="0.92"
-              />
-              <path d="M34 13 L34 35" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M27 24 Q34 21 41 24" stroke="#34D399" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-            </svg>
+            <img
+              src={logoImg}
+              alt="Vigna Smart Logo"
+              className="splash-logo-img"
+            />
           </motion.div>
 
           {/* Brand Titles */}
@@ -167,8 +154,8 @@ export function SplashScreen() {
                 className="splash-brand-titles"
               >
                 <p className="splash-greeting">SELAMAT DATANG DI</p>
-                <h1 className="splash-title-white">Magetan</h1>
-                <h1 className="splash-title-accent">Greenhouse</h1>
+                <h1 className="splash-title-white">Vigna</h1>
+                <h1 className="splash-title-accent">Smart</h1>
               </motion.div>
             )}
           </AnimatePresence>
@@ -289,7 +276,7 @@ export function SplashScreen() {
         transition={{ delay: 1.2 }}
         className="splash-version-text"
       >
-        v1.2.0 · © 2026 Magetan Greenhouse
+        v1.2.0 · © 2026 Vigna Smart System
       </motion.p>
     </div>
   );

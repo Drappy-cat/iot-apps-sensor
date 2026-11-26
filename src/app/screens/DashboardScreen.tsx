@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import logoImg from "../../assets/logo.png";
 import { BottomNav } from "../components/BottomNav";
 import { FieldCameraCard } from "../components/FieldCameraCard";
 import { getActiveUser } from "../utils/authHelper";
@@ -99,6 +100,18 @@ export function DashboardScreen() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          <img
+            src={logoImg}
+            alt="Vigna Smart"
+            style={{
+              width: "32px",
+              height: "32px",
+              borderRadius: "50%",
+              border: "1.5px solid #22C55E",
+              boxShadow: "0 2px 6px rgba(34, 197, 94, 0.25)",
+              objectFit: "cover",
+            }}
+          />
           <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
             Beranda
           </span>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
+import logoImg from "../../assets/logo.png";
 import { Eye, EyeOff, QrCode, KeyRound, RefreshCw, CheckCircle2, Smartphone, Wifi, ShieldCheck, Moon, Sun, AlertCircle, X } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { motion, AnimatePresence } from "motion/react";
@@ -169,25 +170,28 @@ export function LoginScreen() {
       >
         <div
           style={{
-            width: "80px",
-            height: "80px",
-            borderRadius: "26px",
-            background: "linear-gradient(140deg, #16A34A 0%, #22C55E 100%)",
+            width: "88px",
+            height: "88px",
+            borderRadius: "50%",
+            background: "white",
+            padding: "3px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            marginBottom: "18px",
-            boxShadow: "0px 10px 28px rgba(34, 197, 94, 0.35)",
+            marginBottom: "16px",
+            boxShadow: "0px 10px 28px rgba(34, 197, 94, 0.35), 0 0 0 2px rgba(34, 197, 94, 0.25)",
           }}
         >
-          <svg width="46" height="46" viewBox="0 0 52 52" fill="none">
-            <rect x="6" y="22" width="40" height="26" rx="3" fill="white" fillOpacity="0.25" />
-            <path d="M4 22L26 6L48 22" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="12" y="30" width="10" height="12" rx="2" fill="white" fillOpacity="0.5" />
-            <rect x="30" y="30" width="10" height="12" rx="2" fill="white" fillOpacity="0.5" />
-            <path d="M26 18 C26 18, 32 22, 32 28 C32 31, 29 33, 26 33 C23 33, 20 31, 20 28 C20 22, 26 18, 26 18Z" fill="white" fillOpacity="0.85" />
-            <path d="M26 18 L26 33" stroke="#16A34A" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          <img
+            src={logoImg}
+            alt="Vigna Smart Logo"
+            style={{
+              width: "100%",
+              height: "100%",
+              borderRadius: "50%",
+              objectFit: "cover",
+            }}
+          />
         </div>
         <h1
           style={{
@@ -200,7 +204,7 @@ export function LoginScreen() {
             textAlign: "center",
           }}
         >
-          Magetan Greenhouse
+          Vigna Smart
         </h1>
         <span
           style={{
@@ -213,7 +217,7 @@ export function LoginScreen() {
             fontWeight: 500,
           }}
         >
-          Sistem Otomasi berbasis Fuzzy Logic
+          Sistem Otomasi berbasis Fuzzy Logic & Kamera AI
         </span>
       </motion.div>
 
@@ -333,7 +337,7 @@ export function LoginScreen() {
           </button>
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400, lineHeight: 1.6 }}>
-          © 2026 Magetan Greenhouse
+          © 2026 Vigna Smart System
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400 }}>
           Fuzzy Logic Automation System • v1.0.0

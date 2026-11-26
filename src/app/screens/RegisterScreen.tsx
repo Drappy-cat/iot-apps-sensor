@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
+import logoImg from "../../assets/logo.png";
 import {
   ArrowLeft,
   Eye,
@@ -251,32 +252,35 @@ export function RegisterScreen() {
             style={{
               width: "52px",
               height: "52px",
-              borderRadius: "16px",
-              background: "rgba(255,255,255,0.12)",
-              border: "1.5px solid rgba(255,255,255,0.2)",
+              borderRadius: "50%",
+              background: "white",
+              padding: "2px",
+              border: "1.5px solid rgba(255,255,255,0.4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               backdropFilter: "blur(8px)",
               flexShrink: 0,
+              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
             }}
           >
-            <svg width="30" height="30" viewBox="0 0 68 68" fill="none">
-              <rect x="9" y="30" width="50" height="32" rx="4" fill="white" fillOpacity="0.2" />
-              <path d="M5 30L34 8L63 30" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="13" y="39" width="13" height="14" rx="3" fill="white" fillOpacity="0.55" />
-              <rect x="42" y="39" width="13" height="14" rx="3" fill="white" fillOpacity="0.55" />
-              <rect x="27" y="44" width="14" height="18" rx="3" fill="white" fillOpacity="0.75" />
-              <path d="M34 13 C34 13, 43 19, 43 27 C43 31.5, 39 35, 34 35 C29 35, 25 31.5, 25 27 C25 19, 34 13, 34 13Z" fill="white" fillOpacity="0.9" />
-              <path d="M34 13 L34 35" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
+            <img
+              src={logoImg}
+              alt="Vigna Smart Logo"
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "50%",
+                objectFit: "cover",
+              }}
+            />
           </div>
           <div>
             <h1 style={{ fontSize: "22px", fontWeight: 800, color: "#fff", margin: "0 0 3px", letterSpacing: "-0.4px" }}>
               Buat Akun Baru
             </h1>
             <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", margin: 0 }}>
-              Magetan Greenhouse System
+              Vigna Smart System
             </p>
           </div>
         </div>
@@ -578,7 +582,7 @@ export function RegisterScreen() {
           </div>
           <p style={{ fontSize: "13px", color: "var(--text-secondary)", lineHeight: 1.5, margin: 0 }}>
             Saya menyetujui <span style={{ color: "#10B981", fontWeight: 600 }}>Syarat & Ketentuan</span> serta{" "}
-            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> Magetan Greenhouse System.
+            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> Vigna Smart System.
           </p>
         </div>
         {submitted && errors.agree && (

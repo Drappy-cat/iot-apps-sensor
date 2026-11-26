@@ -24,11 +24,7 @@ export default defineConfig({
         '**/dist/**',
         '**/.git/**',
         '**/.user_uploaded/**',
-        '**/node_modules/**',
       ],
-    },
-    fs: {
-      cachedChecks: true,
     },
   },
   optimizeDeps: {
@@ -41,16 +37,11 @@ export default defineConfig({
       'clsx',
       'tailwind-merge',
       'recharts',
-      'motion',
       'motion/react',
-      'next-themes',
       'firebase/app',
       'firebase/database',
       'qrcode.react',
     ],
-    esbuildOptions: {
-      target: 'esnext',
-    },
   },
   build: {
     rollupOptions: {

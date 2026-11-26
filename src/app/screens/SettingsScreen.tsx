@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { BottomNav } from "../components/BottomNav";
+import logoImg from "../../assets/logo.png";
 import PuteraPic from "../../Picture/FotoProfile/Putera.png";
 import RizmaPic from "../../Picture/FotoProfile/Rizmaindra.png";
 import { getActiveUser, logoutUser } from "../utils/authHelper";
@@ -1262,7 +1263,20 @@ export function SettingsScreen() {
             alignItems: "center",
           }}
         >
-          <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>Versi Aplikasi</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <img
+              src={logoImg}
+              alt="Vigna Smart"
+              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "50%",
+                objectFit: "cover",
+                border: "1px solid #22C55E",
+              }}
+            />
+            <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>Versi Aplikasi</span>
+          </div>
           <span
             style={{
               background: "var(--bg-hover)",
@@ -1273,7 +1287,7 @@ export function SettingsScreen() {
               color: "var(--text-secondary)",
             }}
           >
-            v1.0.0 IoT NPK 7-in-1
+            v1.0.0 Vigna Smart
           </span>
         </div>
 
