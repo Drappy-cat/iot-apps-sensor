@@ -280,7 +280,7 @@ export function RegisterScreen() {
               Buat Akun Baru
             </h1>
             <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", margin: 0 }}>
-              Vigna Smart System
+              VIGNA SMART System
             </p>
           </div>
         </div>
@@ -582,7 +582,7 @@ export function RegisterScreen() {
           </div>
           <p style={{ fontSize: "13px", color: "var(--text-secondary)", lineHeight: 1.5, margin: 0 }}>
             Saya menyetujui <span style={{ color: "#10B981", fontWeight: 600 }}>Syarat & Ketentuan</span> serta{" "}
-            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> Vigna Smart System.
+            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> VIGNA SMART System.
           </p>
         </div>
         {submitted && errors.agree && (

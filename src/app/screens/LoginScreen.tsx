@@ -195,7 +195,7 @@ export function LoginScreen() {
         </div>
         <h1
           style={{
-            fontSize: "24px",
+            fontSize: "26px",
             fontWeight: 800,
             color: "var(--text-heading)",
             letterSpacing: "-0.6px",
@@ -204,7 +204,7 @@ export function LoginScreen() {
             textAlign: "center",
           }}
         >
-          Vigna Smart
+          VIGNA SMART
         </h1>
         <span
           style={{
@@ -337,7 +337,7 @@ export function LoginScreen() {
           </button>
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400, lineHeight: 1.6 }}>
-          © 2026 Vigna Smart System
+          © 2026 VIGNA SMART System
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400 }}>
           Fuzzy Logic Automation System • v1.0.0

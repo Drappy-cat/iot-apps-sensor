@@ -1287,7 +1287,7 @@ export function SettingsScreen() {
               color: "var(--text-secondary)",
             }}
           >
-            v1.0.0 Vigna Smart
+            v1.0.0 VIGNA SMART
           </span>
         </div>
 

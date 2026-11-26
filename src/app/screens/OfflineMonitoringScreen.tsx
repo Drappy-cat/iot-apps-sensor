@@ -40,6 +40,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { BottomNav } from "../components/BottomNav";
+import logoImg from "../../assets/logo.png";
 import {
   ArduinoSerialPacket,
   OfflineSensorRecord,
@@ -612,6 +613,17 @@ export function OfflineMonitoringScreen() {
           </motion.button>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <img
+                src={logoImg}
+                alt="VIGNA SMART"
+                style={{
+                  width: "24px",
+                  height: "24px",
+                  borderRadius: "50%",
+                  border: "1.5px solid #22C55E",
+                  objectFit: "cover",
+                }}
+              />
               <span style={{ fontSize: "19px", fontWeight: 700, color: "var(--text-heading)" }}>
                 Pantauan Sensor
               </span>

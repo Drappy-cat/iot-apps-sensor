@@ -154,8 +154,8 @@ export function SplashScreen() {
                 className="splash-brand-titles"
               >
                 <p className="splash-greeting">SELAMAT DATANG DI</p>
-                <h1 className="splash-title-white">Vigna</h1>
-                <h1 className="splash-title-accent">Smart</h1>
+                <h1 className="splash-title-white">VIGNA</h1>
+                <h1 className="splash-title-accent">SMART</h1>
               </motion.div>
             )}
           </AnimatePresence>
@@ -276,7 +276,7 @@ export function SplashScreen() {
         transition={{ delay: 1.2 }}
         className="splash-version-text"
       >
-        v1.2.0 · © 2026 Vigna Smart System
+        v1.2.0 · © 2026 VIGNA SMART System
       </motion.p>
     </div>
   );
