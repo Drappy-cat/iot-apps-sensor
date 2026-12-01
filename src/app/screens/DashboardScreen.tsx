@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useState, useEffect, lazy, Suspense } from "react";
+import { useNavigate, useLocation } from "react-router";
 import {
   Bell,
   Droplets,
@@ -20,16 +20,42 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import logoImg from "../../assets/logo.png";
 import { BottomNav } from "../components/BottomNav";
-import { FieldCameraCard } from "../components/FieldCameraCard";
 import { getActiveUser } from "../utils/authHelper";
 import { useSensorData } from "../hooks/useSensorData";
 import { hapticMedium, hapticSuccess, hapticWarning } from "../services/hapticsService";
 import { evaluateSensorAlerts } from "../services/localNotificationService";
 
+const FieldCameraCard = lazy(() =>
+  import("../components/FieldCameraCard").then((m) => ({ default: m.FieldCameraCard }))
+);
+
 export function DashboardScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const navState = (location.state as { fromAuthTransition?: boolean; welcomeName?: string } | null) || null;
+  const fromAuthTransition = Boolean(navState?.fromAuthTransition);
+
   const activeUser = getActiveUser();
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(() =>
+    fromAuthTransition
+      ? `Selamat datang, ${navState?.welcomeName || activeUser.namaLengkap}!`
+      : null
+  );
+  // Tunda render komponen kamera berat 1 frame agar animasi transisi masuk ke Dashboard selalu 60fps & ringan
+  const [mountCameraCard, setMountCameraCard] = useState<boolean>(() => !fromAuthTransition);
+  const [showEntryCurtain, setShowEntryCurtain] = useState<boolean>(fromAuthTransition);
+
+  useEffect(() => {
+    if (mountCameraCard) return;
+    const t = setTimeout(() => setMountCameraCard(true), 160);
+    return () => clearTimeout(t);
+  }, [mountCameraCard]);
+
+  useEffect(() => {
+    if (!showEntryCurtain) return;
+    const t = setTimeout(() => setShowEntryCurtain(false), 400);
+    return () => clearTimeout(t);
+  }, [showEntryCurtain]);
 
   const {
     sensorData,
@@ -80,14 +106,35 @@ export function DashboardScreen() {
   }).format(new Date());
 
   return (
-    <div
+    <motion.div
+      initial={fromAuthTransition ? { opacity: 0, y: 12 } : { opacity: 0.96 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       style={{
         minHeight: "100vh",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
         paddingBottom: "80px",
+        position: "relative",
+        willChange: "opacity, transform",
       }}
     >
+      {/* Tirai transisi mulus lanjutan dari Login / QR Scan (dihapus dari DOM setelah selesai) */}
+      {showEntryCurtain && (
+        <motion.div
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "linear-gradient(155deg, #064E3B 0%, #065F46 40%, #047857 75%, #10B981 100%)",
+            zIndex: 9998,
+            pointerEvents: "none",
+            willChange: "opacity",
+          }}
+        />
+      )}
       {/* Top App Bar */}
       <div
         style={{
@@ -1097,8 +1144,41 @@ export function DashboardScreen() {
           </div>
         </div>
 
-        {/* Fitur Akses Kamera Lapangan Langsung (di bagian bawah) */}
-        <FieldCameraCard sensorData={sensorData} />
+        {/* Fitur Akses Kamera Lapangan Langsung (di bagian bawah - Lazy loaded agar awal masuk ringan) */}
+        {mountCameraCard ? (
+          <Suspense
+            fallback={
+              <div
+                style={{
+                  background: "var(--bg-card)",
+                  borderRadius: "20px",
+                  padding: "20px",
+                  border: "1px solid var(--border-subtle)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  color: "var(--text-muted)",
+                  fontSize: "12.5px",
+                }}
+              >
+                <Camera size={18} color="#3B82F6" />
+                <span>Menyiapkan modul Kamera Lapangan...</span>
+              </div>
+            }
+          >
+            <FieldCameraCard sensorData={sensorData} />
+          </Suspense>
+        ) : (
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "20px",
+              padding: "20px",
+              border: "1px solid var(--border-subtle)",
+              height: "120px",
+            }}
+          />
+        )}
       </div>
 
       {/* Toast Notification */}
@@ -1113,22 +1193,41 @@ export function DashboardScreen() {
               position: "fixed",
               bottom: "95px",
               left: "50%",
-              background: "rgba(254, 226, 226, 0.9)",
-              border: "1.5px solid #FCA5A5",
+              background: toastMessage.startsWith("Selamat datang")
+                ? "rgba(236, 253, 245, 0.96)"
+                : "rgba(254, 226, 226, 0.9)",
+              border: toastMessage.startsWith("Selamat datang")
+                ? "1.5px solid #6EE7B7"
+                : "1.5px solid #FCA5A5",
               borderRadius: "14px",
               padding: "12px 20px",
               display: "flex",
               alignItems: "center",
               gap: "10px",
-              boxShadow: "0px 8px 24px rgba(239, 68, 68, 0.2)",
+              boxShadow: toastMessage.startsWith("Selamat datang")
+                ? "0px 8px 24px rgba(16, 185, 129, 0.22)"
+                : "0px 8px 24px rgba(239, 68, 68, 0.2)",
               backdropFilter: "blur(8px)",
               zIndex: 999,
               width: "max-content",
               maxWidth: "90%",
             }}
           >
-            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#EF4444" }} />
-            <span style={{ fontSize: "13px", fontWeight: 700, color: "#991B1B" }}>
+            <div
+              style={{
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                background: toastMessage.startsWith("Selamat datang") ? "#10B981" : "#EF4444",
+              }}
+            />
+            <span
+              style={{
+                fontSize: "13px",
+                fontWeight: 700,
+                color: toastMessage.startsWith("Selamat datang") ? "#065F46" : "#991B1B",
+              }}
+            >
               {toastMessage}
             </span>
           </motion.div>
@@ -1136,6 +1235,6 @@ export function DashboardScreen() {
       </AnimatePresence>
 
       <BottomNav />
-    </div>
+    </motion.div>
   );
 }

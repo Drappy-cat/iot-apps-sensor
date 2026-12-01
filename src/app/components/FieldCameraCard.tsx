@@ -109,7 +109,7 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
   const [showRecordModal, setShowRecordModal] = useState<boolean>(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
-  const recordCountdownRef = useRef<NodeJS.Timeout | null>(null);
+  const recordCountdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const isRecordingRef = useRef<boolean>(false);
 

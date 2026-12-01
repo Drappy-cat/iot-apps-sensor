@@ -28,10 +28,39 @@ export function LoginScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authTransition, setAuthTransition] = useState<{
+    name: string;
+    method: "password" | "qrcode";
+  } | null>(null);
 
   useEffect(() => {
     seedDefaultUsers();
+    // Prefetch chunk DashboardScreen di background agar transisi 0ms tanpa delay
+    const preloadTimer = setTimeout(() => {
+      import("./DashboardScreen").catch(() => {});
+    }, 350);
+    return () => clearTimeout(preloadTimer);
   }, []);
+
+  const triggerDashboardTransition = useCallback(
+    (userName: string, method: "password" | "qrcode") => {
+      setAuthTransition({ name: userName, method });
+      setTimeout(() => {
+        navigate("/dashboard", {
+          replace: true,
+          state: { fromAuthTransition: true, welcomeName: userName, authMethod: method },
+        });
+      }, 420);
+    },
+    [navigate]
+  );
+
+  const handleQrSuccess = useCallback(
+    (userName: string) => {
+      triggerDashboardTransition(userName, "qrcode");
+    },
+    [triggerDashboardTransition]
+  );
 
   const handleLogin = () => {
     setError(null);
@@ -39,24 +68,24 @@ export function LoginScreen() {
       setError("Email dan kata sandi tidak boleh kosong!");
       return;
     }
-    
+
     setLoading(true);
-    setTimeout(() => { 
-      setLoading(false); 
+    setTimeout(() => {
+      setLoading(false);
       const res = loginUser(email, password);
-      if (res.success) {
-        navigate("/dashboard"); 
+      if (res.success && res.user) {
+        triggerDashboardTransition(res.user.namaLengkap, "password");
       } else {
         setError(res.error || "Email atau kata sandi salah!");
       }
-    }, 1200);
+    }, 360);
   };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.4 }}
       style={{
         minHeight: "100vh",
         background: "var(--bg-app)",
@@ -71,19 +100,82 @@ export function LoginScreen() {
         overflow: "hidden",
       }}
     >
-      {/* ── COLORFUL SPLASH TO LOGIN TRANSITION (RIPPLE EFFECT) ── */}
+      {/* ── SPLASH TO LOGIN TRANSITION (GPU opacity/transform ringan 60fps) ── */}
       <motion.div
-        initial={{ clipPath: "circle(150% at 50% 50%)" }}
-        animate={{ clipPath: "circle(0% at 50% 0%)" }}
-        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
+        initial={{ opacity: 1, scale: 1.04 }}
+        animate={{ opacity: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         style={{
           position: "absolute",
           inset: 0,
           background: "linear-gradient(155deg, #064E3B 0%, #065F46 30%, #047857 60%, #059669 85%, #10B981 100%)",
           zIndex: 100,
           pointerEvents: "none",
+          willChange: "opacity, transform",
         }}
       />
+
+      {/* ── AUTH SUCCESS -> DASHBOARD SMOOTH TRANSITION VEIL ── */}
+      <AnimatePresence>
+        {authTransition && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "linear-gradient(155deg, #064E3B 0%, #065F46 38%, #047857 72%, #10B981 100%)",
+              zIndex: 9999,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "16px",
+              padding: "24px",
+              willChange: "opacity",
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.84, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                width: "84px",
+                height: "84px",
+                borderRadius: "50%",
+                background: "#FFFFFF",
+                padding: "3px",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(52, 211, 153, 0.35)",
+              }}
+            >
+              <img
+                src={logoImg}
+                alt="VIGNA SMART"
+                style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: 0.05 }}
+              style={{ textAlign: "center", color: "#FFFFFF" }}
+            >
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.16)", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: 700, marginBottom: "8px" }}>
+                <CheckCircle2 size={13} color="#6EE7B7" />
+                <span>{authTransition.method === "qrcode" ? "Scan QR Berhasil" : "Login Terverifikasi"}</span>
+              </div>
+              <h2 style={{ fontSize: "20px", fontWeight: 800, margin: "0 0 4px" }}>
+                Selamat datang, {authTransition.name}
+              </h2>
+              <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.8)", margin: 0 }}>
+                Memasuki Dashboard VIGNA SMART...
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <motion.button
         initial={{ opacity: 0, scale: 0.5 }}
@@ -310,7 +402,7 @@ export function LoginScreen() {
               transition={{ duration: 0.22 }}
               style={{ padding: "20px 20px 24px" }}
             >
-              <QrLoginPanel onSuccess={() => navigate("/dashboard")} />
+              <QrLoginPanel onSuccess={handleQrSuccess} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -441,7 +533,7 @@ function PasswordForm({
 /* ══════════════════════════════════════
    QR Login Panel
 ══════════════════════════════════════ */
-function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
+function QrLoginPanel({ onSuccess }: { onSuccess: (userName: string) => void }) {
   const [token, setToken] = useState(genToken);
   const [status, setStatus] = useState<QrStatus>("waiting");
   const [countdown, setCountdown] = useState(QR_EXPIRE_SEC);
@@ -460,22 +552,22 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
     return () => clearInterval(id);
   }, [countdown, status, resetQr]);
 
-  /* Demo: simulate scan after 5s */
+  /* Demo: simulate smooth scan */
   useEffect(() => {
     if (status !== "waiting") return;
-    const t1 = setTimeout(() => setStatus("scanning"), 5000);
+    const t1 = setTimeout(() => setStatus("scanning"), 2800);
     return () => clearTimeout(t1);
   }, [token, status]);
 
   useEffect(() => {
     if (status !== "scanning") return;
-    const t2 = setTimeout(() => setStatus("scanned"), 2500);
+    const t2 = setTimeout(() => setStatus("scanned"), 1200);
     return () => clearTimeout(t2);
   }, [status]);
 
   useEffect(() => {
     if (status !== "scanned") return;
-    const t3 = setTimeout(() => { setStatus("success"); }, 800);
+    const t3 = setTimeout(() => { setStatus("success"); }, 450);
     return () => clearTimeout(t3);
   }, [status]);
 
@@ -486,12 +578,12 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
       const defaultUsers = seedDefaultUsers();
       const adminUser = defaultUsers.find(u => u.role === "admin") || defaultUsers[0];
       setActiveUser(adminUser);
-      onSuccess();
-    }, 1800);
+      onSuccess(adminUser.namaLengkap);
+    }, 550);
     return () => clearTimeout(t4);
   }, [status, onSuccess]);
 
-  const qrValue = `https://greenhouse.magetan.ac.id/auth?token=${token}`;
+  const qrValue = `https://vignasmart.iot/auth?token=${token}`;
   const expiredPct = (countdown / QR_EXPIRE_SEC) * 100;
 
   return (
@@ -510,7 +602,7 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
             Cara login dengan QR Code
           </p>
           <p style={{ margin: 0, fontSize: "11px", color: "#3B82F6", lineHeight: 1.6 }}>
-            Buka aplikasi Greenhouse di HP Anda → Tap ikon QR → Arahkan kamera ke kode ini
+            Buka aplikasi VIGNA SMART di HP Anda → Tap ikon QR → Arahkan kamera ke kode ini
           </p>
         </div>
       </div>
@@ -656,8 +748,8 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
                   <CheckCircle2 size={36} color="#34D399" strokeWidth={2} />
                 </div>
               </div>
-              <p style={{ margin: 0, fontSize: "13px", fontWeight: 800, color: "var(--bg-card)", textAlign: "center" }}>
-                Berhasil!
+              <p style={{ margin: 0, fontSize: "13px", fontWeight: 800, color: "#FFFFFF", textAlign: "center" }}>
+                Berhasil! Membuka Dashboard...
               </p>
             </motion.div>
           )}
@@ -729,19 +821,35 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
             <span style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 500 }}>Enkripsi end-to-end</span>
             <Wifi size={11} color="var(--icon-muted)" strokeWidth={2} />
           </div>
-          <button
-            onClick={resetQr}
-            style={{
-              background: "none", border: "1px solid var(--border-subtle)",
-              borderRadius: "10px", padding: "6px 10px",
-              cursor: "pointer", display: "flex", alignItems: "center", gap: "5px",
-              color: "var(--text-muted)", fontSize: "11px", fontWeight: 600,
-              fontFamily: "'Inter', sans-serif",
-            }}
-          >
-            <RefreshCw size={11} strokeWidth={2.5} />
-            Perbarui QR
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            {status === "waiting" && (
+              <button
+                type="button"
+                onClick={() => setStatus("scanning")}
+                style={{
+                  background: "rgba(34, 197, 94, 0.14)", border: "1px solid rgba(34, 197, 94, 0.3)",
+                  borderRadius: "10px", padding: "6px 10px",
+                  cursor: "pointer", color: "#15803D", fontSize: "11px", fontWeight: 700,
+                  fontFamily: "'Inter', sans-serif",
+                }}
+              >
+                Scan Cepat
+              </button>
+            )}
+            <button
+              onClick={resetQr}
+              style={{
+                background: "none", border: "1px solid var(--border-subtle)",
+                borderRadius: "10px", padding: "6px 10px",
+                cursor: "pointer", display: "flex", alignItems: "center", gap: "5px",
+                color: "var(--text-muted)", fontSize: "11px", fontWeight: 600,
+                fontFamily: "'Inter', sans-serif",
+              }}
+            >
+              <RefreshCw size={11} strokeWidth={2.5} />
+              Perbarui QR
+            </button>
+          </div>
         </div>
       )}
 
@@ -753,7 +861,7 @@ function QrLoginPanel({ onSuccess }: { onSuccess: () => void }) {
         }}
       >
         <p style={{ margin: 0, fontSize: "11px", color: "#92400E", lineHeight: 1.6 }}>
-          ⚡ <strong>Demo:</strong> Simulasi scan otomatis dimulai dalam 5 detik. Dalam implementasi nyata, scan menggunakan kamera HP.
+          ⚡ <strong>Demo:</strong> Simulasi scan otomatis dimulai dalam ~3 detik, atau tekan tombol <strong>Scan Cepat</strong>.
         </p>
       </div>
     </div>
