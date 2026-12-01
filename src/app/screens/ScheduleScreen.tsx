@@ -375,6 +375,8 @@ export function ScheduleScreen() {
 
           {/* Kartu 4: Terakhir OPEN -> CLOSED */}
           <div
+            onClick={() => lastEvent && handleInspectEventMinute(lastEvent)}
+            title={lastEvent ? "Klik untuk melompat ke detail menit kejadian ini" : undefined}
             style={{
               background: "var(--bg-card)",
               borderRadius: "16px",
@@ -384,6 +386,7 @@ export function ScheduleScreen() {
               display: "flex",
               flexDirection: "column",
               gap: "4px",
+              cursor: lastEvent ? "pointer" : "default",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--text-muted)" }}>
@@ -393,8 +396,10 @@ export function ScheduleScreen() {
             <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", fontFamily: "monospace" }}>
               {lastEvent ? `${lastEvent.openTime} → ${lastEvent.closeTime.slice(0, 8)}` : "Belum ada"}
             </div>
-            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
-              {lastEvent ? `${lastEvent.dateLabel} • Lengas ${lastEvent.moistureStart}%→${lastEvent.moistureEnd}%` : "Menunggu data OPEN"}
+            <span style={{ fontSize: "10.5px", color: lastEvent ? "#3B82F6" : "var(--text-muted)", fontWeight: lastEvent ? 600 : 400 }}>
+              {lastEvent
+                ? `${lastEvent.dateLabel} • Lengas ${lastEvent.moistureStart}%→${lastEvent.moistureEnd}% (Ketuk detail)`
+                : "Menunggu data OPEN"}
             </span>
           </div>
         </div>

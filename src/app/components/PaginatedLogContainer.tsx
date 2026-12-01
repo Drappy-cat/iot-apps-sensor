@@ -49,6 +49,7 @@ export function PaginatedLogContainer({
   itemLabel = "data",
 }: PaginatedLogContainerProps) {
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const [jumpInput, setJumpInput] = useState<string>("");
   const touchStartRef = useRef<{ x: number; y: number; scrollLeftSnapshot: Map<Element, number> } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -340,9 +341,58 @@ export function PaginatedLogContainer({
             </button>
           </div>
 
-          <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
-            Tip: Ketuk angka slide atau geser (swipe) kiri/kanan untuk melihat halaman lain
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+            <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
+              Tip: Ketuk angka slide atau geser (swipe) kiri/kanan untuk halaman lain
+            </span>
+            {safeTotalPages > 7 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const num = parseInt(jumpInput, 10);
+                  if (!Number.isNaN(num)) {
+                    goToPage(num);
+                    setJumpInput("");
+                  }
+                }}
+                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+              >
+                <input
+                  type="number"
+                  min={1}
+                  max={safeTotalPages}
+                  value={jumpInput}
+                  onChange={(e) => setJumpInput(e.target.value)}
+                  placeholder={`1-${safeTotalPages}`}
+                  style={{
+                    width: "56px",
+                    padding: "2px 6px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-subtle)",
+                    background: "var(--bg-input)",
+                    color: "var(--text-primary)",
+                    fontSize: "10.5px",
+                    textAlign: "center",
+                  }}
+                />
+                <button
+                  type="submit"
+                  style={{
+                    padding: "2px 7px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-subtle)",
+                    background: "var(--bg-hover)",
+                    color: "#3B82F6",
+                    fontSize: "10.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Buka
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       )}
     </div>
