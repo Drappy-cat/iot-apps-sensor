@@ -112,12 +112,12 @@ export function DashboardScreen() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "80px",
+        paddingBottom: "calc(88px + env(safe-area-inset-bottom, 0px))",
         position: "relative",
-        overflow: "hidden",
+        overflowX: "clip",
         willChange: "opacity, transform",
       }}
     >
@@ -139,16 +139,18 @@ export function DashboardScreen() {
       )}
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "56px 20px 16px",
+          gap: "10px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px 10px", flexWrap: "wrap", minWidth: 0, flex: "1 1 0" }}>
           <img
             src={logoImg}
             alt="VIGNA SMART"
@@ -159,10 +161,11 @@ export function DashboardScreen() {
               border: "2px solid #22C55E",
               boxShadow: "0 2px 8px rgba(34, 197, 94, 0.3)",
               objectFit: "cover",
+              flexShrink: 0,
             }}
           />
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: "18px", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.4px", lineHeight: 1.15 }}>
+          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+            <span style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.4px", lineHeight: 1.15 }}>
               VIGNA SMART
             </span>
             <span style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 500 }}>
@@ -174,11 +177,12 @@ export function DashboardScreen() {
               style={{
                 background: activeUser.role === "operator" ? "#DCFCE7" : "#FEE2E2",
                 color: activeUser.role === "operator" ? "#16A34A" : "#EF4444",
-                fontSize: "11px",
+                fontSize: "10.5px",
                 fontWeight: 700,
-                padding: "2px 8px",
+                padding: "2px 7px",
                 borderRadius: "6px",
                 textTransform: "uppercase",
+                flexShrink: 0,
               }}
             >
               Mode {activeUser.role}
@@ -198,6 +202,8 @@ export function DashboardScreen() {
               fontSize: "10.5px",
               fontWeight: 600,
               cursor: "pointer",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
               background:
                 connectionStatus === "live"
                   ? "rgba(34, 197, 94, 0.15)"
@@ -246,6 +252,7 @@ export function DashboardScreen() {
             justifyContent: "center",
             cursor: "pointer",
             position: "relative",
+            flexShrink: 0,
           }}
         >
           <Bell size={20} color="var(--text-primary)" strokeWidth={1.8} />
@@ -359,32 +366,32 @@ export function DashboardScreen() {
             }}
           />
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <p style={{ fontSize: "13px", fontWeight: 400, opacity: 0.85, marginBottom: "4px" }}>
                 Kelembaban Tanah (Real-time)
               </p>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "4px" }}>
-                <span style={{ fontSize: "64px", fontWeight: 800, lineHeight: 1, letterSpacing: "-2px" }}>
+                <span style={{ fontSize: "clamp(42px, 13vw, 62px)", fontWeight: 800, lineHeight: 1, letterSpacing: "-2px" }}>
                   {sensorData.moisture.toFixed(1)}
                 </span>
-                <span style={{ fontSize: "28px", fontWeight: 600, marginTop: "10px", opacity: 0.9 }}>%</span>
+                <span style={{ fontSize: "clamp(20px, 6vw, 28px)", fontWeight: 600, marginTop: "6px", opacity: 0.9 }}>%</span>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "6px" }}>
-                <Activity size={15} style={{ opacity: 0.85 }} />
-                <span style={{ fontSize: "14px", fontWeight: 500, opacity: 0.9 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "6px", flexWrap: "wrap" }}>
+                <Activity size={15} style={{ opacity: 0.85, flexShrink: 0 }} />
+                <span style={{ fontSize: "clamp(12px, 3.4vw, 14px)", fontWeight: 500, opacity: 0.9 }}>
                   Tingkat Keasaman: pH {sensorData.ph.toFixed(1)} ({analysis.phStatus})
                 </span>
               </div>
             </div>
 
             {/* Soil / Plant Health Animated Icon */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", marginTop: "4px" }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", marginTop: "4px", flexShrink: 0 }}>
               <div
                 style={{
                   background: "rgba(255,255,255,0.15)",
                   borderRadius: "20px",
-                  padding: "16px",
+                  padding: "clamp(10px, 3.2vw, 16px)",
                   backdropFilter: "blur(4px)",
                 }}
               >
@@ -397,13 +404,13 @@ export function DashboardScreen() {
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   >
                     {analysis.moistureStatus === "OPTIMAL" && (
-                      <Sprout size={40} color="white" strokeWidth={1.8} />
+                      <Sprout size={36} color="white" strokeWidth={1.8} />
                     )}
                     {analysis.moistureStatus === "KERING" && (
-                      <Droplets size={40} color="#FDE047" strokeWidth={1.8} />
+                      <Droplets size={36} color="#FDE047" strokeWidth={1.8} />
                     )}
                     {analysis.moistureStatus === "BASAH" && (
-                      <Waves size={40} color="#BAE6FD" strokeWidth={1.8} />
+                      <Waves size={36} color="#BAE6FD" strokeWidth={1.8} />
                     )}
                   </motion.div>
                 </AnimatePresence>
@@ -412,8 +419,8 @@ export function DashboardScreen() {
           </div>
 
           {/* Bottom Row */}
-          <div style={{ marginTop: "18px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ marginTop: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+            <div style={{ display: "flex", gap: "8px", minWidth: 0 }}>
               <span
                 style={{
                   background: "rgba(255,255,255,0.15)",
@@ -435,6 +442,7 @@ export function DashboardScreen() {
                 padding: "5px 14px",
                 fontSize: "12px",
                 fontWeight: 700,
+                flexShrink: 0,
                 boxShadow: analysis.fertilityScore >= 75 ? "var(--glow-success)" : "var(--glow-warning)",
               }}
             >
@@ -682,22 +690,23 @@ export function DashboardScreen() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
             {/* Kelembaban Tanah */}
             <div
               style={{
                 background: "var(--bg-card)",
                 borderRadius: "18px",
-                padding: "16px",
+                padding: "14px",
                 boxShadow: "var(--glow-card)",
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
                 border: "1px solid var(--border-card)",
+                minWidth: 0,
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-secondary)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", minWidth: 0 }}>
                   Kelembaban Tanah
                 </span>
                 <div
@@ -706,18 +715,19 @@ export function DashboardScreen() {
                     borderRadius: "10px",
                     padding: "6px",
                     color: "#2563EB",
+                    flexShrink: 0,
                   }}
                 >
                   <Droplets size={16} />
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                <span style={{ fontSize: "26px", fontWeight: 800, color: "var(--text-primary)" }}>
+                <span style={{ fontSize: "clamp(22px, 6vw, 26px)", fontWeight: 800, color: "var(--text-primary)" }}>
                   {sensorData.moisture.toFixed(1)}
                 </span>
                 <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--icon-muted)" }}>%</span>
               </div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "2px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "4px", marginTop: "2px" }}>
                 <span
                   style={{
                     fontSize: "11px",
@@ -742,12 +752,13 @@ export function DashboardScreen() {
               style={{
                 background: "var(--bg-card)",
                 borderRadius: "18px",
-                padding: "16px",
+                padding: "14px",
                 boxShadow: "var(--glow-card)",
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
                 border: "1px solid var(--border-card)",
+                minWidth: 0,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -991,14 +1002,17 @@ export function DashboardScreen() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "10px",
                     border: "1px solid var(--border-card)",
+                    minWidth: 0,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <div style={{ background: "#DCFCE7", borderRadius: "10px", padding: "8px", color: "#15803D" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: "1 1 180px" }}>
+                    <div style={{ background: "#DCFCE7", borderRadius: "10px", padding: "8px", color: "#15803D", flexShrink: 0 }}>
                       <Layers size={18} />
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-secondary)", display: "block" }}>
                         Kalium (K) — Pembentukan Buah & Daya Tahan
                       </span>
@@ -1010,7 +1024,7 @@ export function DashboardScreen() {
                       </div>
                     </div>
                   </div>
-                  <div style={{ textAlign: "right" }}>
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <span
                       style={{
                         fontSize: "11px",
@@ -1039,7 +1053,7 @@ export function DashboardScreen() {
           <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "10px" }}>
             Status Aktuator & Irigasi
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
             {/* Pompa Irigasi Tetes */}
             <div
               onClick={activeUser.role !== "viewer" ? () => { hapticSuccess(); toggleIrrigation(); } : handleBlockedAction}

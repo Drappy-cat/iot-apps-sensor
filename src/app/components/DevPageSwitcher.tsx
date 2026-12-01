@@ -50,7 +50,7 @@ import {
   Zap,
 } from "lucide-react";
 import { router } from "../routes";
-import { useViewport } from "../context/ViewportContext";
+import { useViewportMetrics } from "../hooks/useViewportMetrics";
 import { getActiveUser, type User as AuthUser } from "../utils/authHelper";
 import {
   saveSensorRecord,
@@ -254,7 +254,7 @@ function DevPageSwitcherContent() {
   const [position, setPosition] = useState<"bottom-right" | "top-right">("bottom-right");
   const [isMinimized, setIsMinimized] = useState(false);
   const { theme, setTheme } = useTheme();
-  const { viewportMode, setViewportMode, toggleViewportMode } = useViewport();
+  const { viewportMode, setViewportMode, toggleViewportMode, isSimulatorBezel } = useViewportMetrics();
 
   // Sinkronisasi rute aktif saat berpindah halaman
   useEffect(() => {
@@ -334,8 +334,9 @@ function DevPageSwitcherContent() {
           position: "fixed",
           zIndex: 99999,
           ...(position === "bottom-right"
-            ? { bottom: "82px", right: "12px" }
-            : { top: "16px", right: "12px" }),
+            ? { bottom: isSimulatorBezel ? "16px" : "82px", right: "12px" }
+            : { top: "14px", right: "12px" }),
+          maxWidth: "calc(100vw - 24px)",
           pointerEvents: "auto",
           fontFamily: "'Inter', -apple-system, sans-serif",
         }}
@@ -462,7 +463,7 @@ function DevPageSwitcherContent() {
                     style={{
                       fontSize: "11px",
                       color: "#94A3B8",
-                      maxWidth: "110px",
+                      maxWidth: "96px",
                       overflow: "hidden",
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",

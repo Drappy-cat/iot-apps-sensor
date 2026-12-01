@@ -1,8 +1,7 @@
 /* ── SplashScreen Premium Responsive Styling ── */
 
 .splash-container {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: var(--app-min-h, 100dvh);
   width: 100%;
   background: linear-gradient(155deg, #064E3B 0%, #065F46 30%, #047857 60%, #059669 85%, #10B981 100%);
   display: flex;
@@ -141,11 +140,14 @@
 .splash-tagline-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 30px;
-  padding: 6px 16px;
+  padding: 6px 14px;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.1);

@@ -171,19 +171,22 @@ export function NotificationScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "40px",
+        paddingBottom: "calc(40px + env(safe-area-inset-bottom, 0px))",
+        overflowX: "clip",
       }}
     >
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "56px 20px 16px",
+          gap: "10px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
           position: "sticky",
@@ -191,7 +194,7 @@ export function NotificationScreen() {
           zIndex: 50,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
           <button
             onClick={() => navigate(-1)}
             style={{
@@ -204,11 +207,12 @@ export function NotificationScreen() {
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
+              flexShrink: 0,
             }}
           >
             <ArrowLeft size={20} color="var(--text-primary)" strokeWidth={2} />
           </button>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
                 Notifikasi
@@ -258,8 +262,8 @@ export function NotificationScreen() {
 
       <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
         {/* Filter Tab & Tandai Semua */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", gap: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
             <button
               onClick={() => setFilter("semua")}
               style={{
@@ -267,10 +271,11 @@ export function NotificationScreen() {
                 color: filter === "semua" ? "white" : "var(--text-muted)",
                 border: filter === "semua" ? "none" : "1px solid var(--border-subtle)",
                 borderRadius: "20px",
-                padding: "6px 14px",
+                padding: "6px 12px",
                 fontSize: "12px",
                 fontWeight: 600,
                 cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
             >
               Semua ({notifications.length})
@@ -285,10 +290,11 @@ export function NotificationScreen() {
                 color: filter === "belum_dibaca" ? "white" : "var(--text-muted)",
                 border: filter === "belum_dibaca" ? "none" : "1px solid var(--border-subtle)",
                 borderRadius: "20px",
-                padding: "6px 14px",
+                padding: "6px 12px",
                 fontSize: "12px",
                 fontWeight: 600,
                 cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
             >
               Belum Dibaca ({unreadCount})
@@ -305,7 +311,8 @@ export function NotificationScreen() {
                 fontSize: "12px",
                 fontWeight: 600,
                 cursor: "pointer",
-                padding: "4px 8px",
+                padding: "4px 6px",
+                whiteSpace: "nowrap",
               }}
             >
               Tandai semua dibaca
@@ -406,19 +413,20 @@ export function NotificationScreen() {
                     {renderIcon(item.iconName, styles.iconColor)}
                   </div>
 
-                  <div style={{ flex: 1, paddingRight: item.read ? "0" : "12px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                  <div style={{ flex: 1, minWidth: 0, paddingRight: item.read ? "0" : "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "4px" }}>
                       <p
                         style={{
                           fontSize: "14px",
                           fontWeight: item.read ? 600 : 700,
                           color: "var(--text-heading)",
                           margin: 0,
+                          minWidth: 0,
                         }}
                       >
                         {item.title}
                       </p>
-                      <span style={{ fontSize: "11px", color: "var(--icon-muted)" }}>
+                      <span style={{ fontSize: "11px", color: "var(--icon-muted)", flexShrink: 0, whiteSpace: "nowrap" }}>
                         {item.time}
                       </span>
                     </div>

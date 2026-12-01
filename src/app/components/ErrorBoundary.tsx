@@ -12,12 +12,12 @@ export function RouteErrorBoundary() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "24px",
+        padding: "16px",
         fontFamily: "'Inter', sans-serif",
       }}
     >

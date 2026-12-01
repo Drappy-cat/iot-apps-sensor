@@ -46,21 +46,22 @@ export function ForgotPasswordScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        overflow: "hidden",
+        overflowX: "clip",
       }}
     >
       {/* ── Header ── */}
       {step !== "success" && (
         <div
+          className="vigna-topbar"
           style={{
             background: "linear-gradient(155deg, #1E3A5F 0%, #1D4ED8 60%, #3B82F6 100%)",
-            padding: "52px 20px 32px",
+            padding: "16px 16px 26px",
             position: "relative",
             overflow: "hidden",
           }}
@@ -400,9 +401,10 @@ function OtpStep({ onNext }: { onNext: () => void }) {
         <div
           style={{
             display: "flex",
-            gap: "10px",
+            gap: "clamp(6px, 2vw, 10px)",
             justifyContent: "center",
             marginTop: "4px",
+            width: "100%",
           }}
           onPaste={handlePaste}
         >
@@ -417,10 +419,13 @@ function OtpStep({ onNext }: { onNext: () => void }) {
               onChange={(e) => handleChange(e.target.value, i)}
               onKeyDown={(e) => handleKeyDown(e, i)}
               style={{
-                width: "46px",
-                height: "56px",
+                flex: "1 1 0",
+                width: "100%",
+                maxWidth: "46px",
+                minWidth: 0,
+                height: "clamp(46px, 13vw, 56px)",
                 textAlign: "center",
-                fontSize: "22px",
+                fontSize: "clamp(18px, 5vw, 22px)",
                 fontWeight: 800,
                 color: "var(--text-primary)",
                 borderRadius: "14px",
@@ -686,14 +691,14 @@ function SuccessStep({ onLogin }: { onLogin: () => void }) {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "linear-gradient(155deg, #064E3B 0%, #065F46 50%, #047857 100%)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         gap: "0",
-        padding: "32px",
+        padding: "24px 16px",
         boxSizing: "border-box",
         position: "relative",
         overflow: "hidden",

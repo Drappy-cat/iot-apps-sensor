@@ -185,21 +185,23 @@ export function SettingsScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "80px",
+        paddingBottom: "calc(88px + env(safe-area-inset-bottom, 0px))",
+        overflowX: "clip",
       }}
     >
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
-          padding: "56px 20px 16px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
         }}
       >
-        <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
+        <span style={{ fontSize: "clamp(18px, 4.8vw, 20px)", fontWeight: 700, color: "var(--text-primary)" }}>
           Profil & Pengaturan
         </span>
       </div>
@@ -402,7 +404,7 @@ export function SettingsScreen() {
                 >
                   <Cpu size={18} color="#059669" strokeWidth={2} />
                 </div>
-                <div>
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Mode Sensor NPK 7-in-1 Lengkap
                   </p>
@@ -413,7 +415,9 @@ export function SettingsScreen() {
                   </p>
                 </div>
               </div>
-              <Toggle value={sensorMode === "full_npk"} onChange={handleToggleSensorMode} />
+              <div style={{ flexShrink: 0, marginLeft: "8px" }}>
+                <Toggle value={sensorMode === "full_npk"} onChange={handleToggleSensorMode} />
+              </div>
             </div>
 
             {/* Notifications */}
@@ -426,11 +430,12 @@ export function SettingsScreen() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "16px 18px",
+                gap: "12px",
+                padding: "16px 16px",
                 cursor: "pointer",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
                 <div
                   style={{
                     background: "#FFF7ED",
@@ -440,11 +445,12 @@ export function SettingsScreen() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexShrink: 0,
                   }}
                 >
                   <span style={{ fontSize: "16px" }}>🔔</span>
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Notifikasi Peringatan
                   </p>
@@ -453,7 +459,7 @@ export function SettingsScreen() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={16} color="var(--border-strong)" />
+              <ChevronRight size={16} color="var(--border-strong)" style={{ flexShrink: 0 }} />
             </div>
           </div>
         </div>
@@ -486,11 +492,12 @@ export function SettingsScreen() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "16px 18px",
+                gap: "12px",
+                padding: "16px 16px",
                 borderBottom: "1px solid var(--bg-hover)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
                 <div
                   style={{
                     background: "#EFF6FF",
@@ -500,11 +507,12 @@ export function SettingsScreen() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexShrink: 0,
                   }}
                 >
                   <BellRing size={18} color="#2563EB" strokeWidth={2} />
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>
                     Tes Notifikasi HP
                   </p>
@@ -524,6 +532,8 @@ export function SettingsScreen() {
                   fontWeight: 600,
                   color: "#2563EB",
                   cursor: "pointer",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                 }}
               >
                 Kirim Tes
@@ -536,10 +546,11 @@ export function SettingsScreen() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "16px 18px",
+                gap: "12px",
+                padding: "16px 16px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
                 <div
                   style={{
                     background: "#F0FDF4",
@@ -549,11 +560,12 @@ export function SettingsScreen() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexShrink: 0,
                   }}
                 >
                   <Smartphone size={18} color="#16A34A" strokeWidth={2} />
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>
                     Tes Umpan Balik Getaran
                   </p>
@@ -573,6 +585,8 @@ export function SettingsScreen() {
                   fontWeight: 600,
                   color: "#16A34A",
                   cursor: "pointer",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                 }}
               >
                 Coba Getar
@@ -612,11 +626,12 @@ export function SettingsScreen() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "16px 18px",
+                gap: "12px",
+                padding: "16px 16px",
                 cursor: "pointer",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
                 <div
                   style={{
                     background: "rgba(37, 99, 235, 0.12)",
@@ -627,12 +642,13 @@ export function SettingsScreen() {
                     alignItems: "center",
                     justifyContent: "center",
                     color: "#2563EB",
+                    flexShrink: 0,
                   }}
                 >
                   <Usb size={18} strokeWidth={2} />
                 </div>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                     <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>
                       Monitoring Offline USB
                     </p>
@@ -644,6 +660,7 @@ export function SettingsScreen() {
                         borderRadius: "4px",
                         background: "#DBEAFE",
                         color: "#1E40AF",
+                        flexShrink: 0,
                       }}
                     >
                       SERIAL
@@ -654,7 +671,7 @@ export function SettingsScreen() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={16} color="var(--border-strong)" />
+              <ChevronRight size={16} color="var(--border-strong)" style={{ flexShrink: 0 }} />
             </div>
           </div>
         </div>
@@ -977,8 +994,8 @@ export function SettingsScreen() {
                           </div>
 
                           {/* Nitrogen, Fosfor, Kalium */}
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px" }}>
-                            <div>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
+                            <div style={{ minWidth: 0 }}>
                               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
                                 <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--text-primary)" }}>N</span>
                                 <span style={{ fontSize: "11px", fontWeight: 700, color: "#7C3AED" }}>{simN}</span>
@@ -1217,7 +1234,7 @@ export function SettingsScreen() {
                     <User size={24} color="var(--icon-muted)" />
                   )}
                 </div>
-                <div>
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <p
                     style={{
                       fontSize: "14px",
@@ -1256,14 +1273,16 @@ export function SettingsScreen() {
           style={{
             background: "var(--bg-card)",
             borderRadius: "14px",
-            padding: "14px 18px",
+            padding: "14px 16px",
             boxShadow: "0px 2px 6px rgba(0,0,0,0.04)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            flexWrap: "wrap",
+            gap: "8px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
             <img
               src={logoImg}
               alt="Vigna Smart"
@@ -1273,6 +1292,7 @@ export function SettingsScreen() {
                 borderRadius: "50%",
                 objectFit: "cover",
                 border: "1px solid #22C55E",
+                flexShrink: 0,
               }}
             />
             <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>Versi Aplikasi</span>
@@ -1285,6 +1305,8 @@ export function SettingsScreen() {
               fontSize: "12px",
               fontWeight: 600,
               color: "var(--text-secondary)",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
             }}
           >
             v1.0.0 VIGNA SMART
@@ -1351,9 +1373,9 @@ export function SettingsScreen() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        <BottomNav />
       </div>
+
+      <BottomNav />
     </div>
   );
 }

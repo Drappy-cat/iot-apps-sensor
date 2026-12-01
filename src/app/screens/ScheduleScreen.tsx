@@ -209,29 +209,32 @@ export function ScheduleScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "92px",
+        paddingBottom: "calc(92px + env(safe-area-inset-bottom, 0px))",
         position: "relative",
+        overflowX: "clip",
       }}
     >
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
-          padding: "52px 20px 16px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: "12px",
+          flexWrap: "wrap",
+          gap: "10px",
           position: "sticky",
           top: 0,
           zIndex: 40,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "1 1 200px" }}>
           <img
             src={logoImg}
             alt="VIGNA SMART"
@@ -241,13 +244,14 @@ export function ScheduleScreen() {
               borderRadius: "50%",
               border: "2px solid #22C55E",
               objectFit: "cover",
+              flexShrink: 0,
             }}
           />
-          <div>
-            <h1 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text-heading)", margin: 0, lineHeight: 1.2 }}>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-heading)", margin: 0, lineHeight: 1.2 }}>
               Log Solenoid Valve
             </h1>
-            <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "11px", color: "var(--text-muted)", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               Firebase RTDB • Mulai 25 Nov 2026 00:00 WIB
             </span>
           </div>
@@ -263,6 +267,8 @@ export function ScheduleScreen() {
             borderRadius: "20px",
             background: isValveOpenLive ? "rgba(34, 197, 94, 0.16)" : "var(--bg-hover)",
             border: `1px solid ${isValveOpenLive ? "#22C55E" : "var(--border-subtle)"}`,
+            flexShrink: 0,
+            whiteSpace: "nowrap",
           }}
         >
           <span
@@ -285,9 +291,9 @@ export function ScheduleScreen() {
         </div>
       </div>
 
-      <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
+      <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: "14px", maxWidth: "100%" }}>
         {/* Ringkasan Eksekutif Katup Solenoid (Data Langsung dari Firebase) */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
           {/* Kartu 1: Status & Debit Live */}
           <div
             style={{
@@ -549,36 +555,36 @@ export function ScheduleScreen() {
                       <div
                         style={{
                           display: "grid",
-                          gridTemplateColumns: "1fr auto 1fr",
+                          gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
                           alignItems: "center",
-                          gap: "8px",
+                          gap: "6px",
                           background: "var(--bg-card)",
-                          padding: "10px 12px",
+                          padding: "10px 10px",
                           borderRadius: "10px",
                           border: "1px solid var(--border-subtle)",
                         }}
                       >
-                        <div>
+                        <div style={{ minWidth: 0 }}>
                           <span style={{ fontSize: "9.5px", color: "var(--text-muted)", display: "block", fontWeight: 600 }}>
                             WAKTU OPEN
                           </span>
-                          <strong style={{ fontSize: "14px", fontFamily: "monospace", color: "#16A34A" }}>
+                          <strong style={{ fontSize: "clamp(12px, 3.4vw, 14px)", fontFamily: "monospace", color: "#16A34A", wordBreak: "break-word" }}>
                             {ev.openTime} WIB
                           </strong>
                         </div>
 
-                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                          <ArrowRight size={15} color="var(--text-muted)" />
-                          <span style={{ fontSize: "10px", fontWeight: 700, color: "#10B981" }}>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0, paddingInline: "2px" }}>
+                          <ArrowRight size={14} color="var(--text-muted)" />
+                          <span style={{ fontSize: "10px", fontWeight: 700, color: "#10B981", whiteSpace: "nowrap" }}>
                             {formatDurationId(ev.durationSec)}
                           </span>
                         </div>
 
-                        <div style={{ textAlign: "right" }}>
+                        <div style={{ textAlign: "right", minWidth: 0 }}>
                           <span style={{ fontSize: "9.5px", color: "var(--text-muted)", display: "block", fontWeight: 600 }}>
                             WAKTU CLOSED
                           </span>
-                          <strong style={{ fontSize: "14px", fontFamily: "monospace", color: "#EF4444" }}>
+                          <strong style={{ fontSize: "clamp(12px, 3.4vw, 14px)", fontFamily: "monospace", color: "#EF4444", wordBreak: "break-word" }}>
                             {ev.closeTime} WIB
                           </strong>
                         </div>
@@ -616,7 +622,7 @@ export function ScheduleScreen() {
               </div>
             ) : (
               /* TAMPILAN 2: PER MENIT / PER JAM / PER HARI (20 Baris per Slide) */
-              <div style={{ overflowX: "auto" }}>
+              <div style={{ overflowX: "auto", maxWidth: "100%", WebkitOverflowScrolling: "touch" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px", minWidth: "540px" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-muted)" }}>

@@ -885,17 +885,19 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
       style={{
         background: "var(--bg-card)",
         borderRadius: "22px",
-        padding: "20px 18px",
+        padding: "16px",
         boxShadow: "var(--glow-card)",
         border: "1px solid var(--border-card)",
         display: "flex",
         flexDirection: "column",
-        gap: "16px",
+        gap: "14px",
+        minWidth: 0,
+        maxWidth: "100%",
       }}
     >
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "1 1 200px" }}>
           <div
             className="no-invert"
             style={{
@@ -906,13 +908,14 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              flexShrink: 0,
             }}
           >
             <Camera size={22} strokeWidth={2.2} />
           </div>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+              <h3 style={{ fontSize: "clamp(14.5px, 4vw, 16px)", fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
                 Kamera AI Lapangan
               </h3>
               <span
@@ -923,6 +926,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                   fontWeight: 800,
                   padding: "1px 6px",
                   borderRadius: "6px",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                 }}
               >
                 AI VISION
@@ -944,6 +949,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
             display: "flex",
             alignItems: "center",
             gap: "5px",
+            flexShrink: 0,
+            whiteSpace: "nowrap",
             background: isCameraActive ? "rgba(34, 197, 94, 0.15)" : "var(--bg-hover)",
             color: isCameraActive ? "#16A34A" : "var(--text-muted)",
           }}
@@ -1208,11 +1215,11 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               borderTop: "1px dashed rgba(14, 165, 233, 0.2)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
               <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-secondary)" }}>
                 Mode Streaming:
               </span>
-              <div style={{ display: "flex", gap: "4px" }}>
+              <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1821,7 +1828,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               whileTap={{ scale: 0.96 }}
               onClick={handleStartActiveCamera}
               style={{
-                flex: 1.5,
+                flex: "1.5 1 150px",
+                minWidth: 0,
                 background: cameraSource === "esp32" ? "#0EA5E9" : "#3B82F6",
                 color: "white",
                 border: "none",
@@ -1860,7 +1868,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                 disabled={isCapturingManual}
                 title="Perintahkan ESP32 untuk memotret sekarang dan simpan ke Cloud Supabase"
                 style={{
-                  flex: 1,
+                  flex: "1 1 130px",
+                  minWidth: 0,
                   background: isCapturingManual ? "#059669" : "#10B981",
                   color: "white",
                   border: "none",
@@ -1884,7 +1893,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => fileInputRef.current?.click()}
                 style={{
-                  flex: 1,
+                  flex: "1 1 120px",
+                  minWidth: 0,
                   background: "var(--bg-hover)",
                   color: "var(--text-primary)",
                   border: "1px solid var(--border-card)",
@@ -1918,7 +1928,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               onClick={takeSnapshotAndScan}
               disabled={isScanning}
               style={{
-                flex: 1.8,
+                flex: "1.8 1 170px",
+                minWidth: 0,
                 background: isScanning ? "#16A34A" : "#22C55E",
                 color: "white",
                 border: "none",
@@ -1944,7 +1955,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               whileTap={{ scale: 0.95 }}
               onClick={isRecordingVideo ? stopVideoRecording : startVideoRecording}
               style={{
-                flex: 1.2,
+                flex: "1.2 1 130px",
+                minWidth: 0,
                 background: isRecordingVideo
                   ? "#EF4444"
                   : "linear-gradient(135deg, #0EA5E9, #2563EB)",
@@ -1989,7 +2001,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
               whileTap={{ scale: 0.95 }}
               onClick={handleStopActiveCamera}
               style={{
-                flex: 1,
+                flex: "1 1 100px",
+                minWidth: 0,
                 background: "var(--bg-hover)",
                 color: "var(--text-secondary)",
                 border: "none",
@@ -2276,9 +2289,9 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
       {/* ☁️ Galeri Timelapse Tanaman (Supabase Cloud / Jam-jaman) */}
       {cameraSource === "esp32" && (
         <div style={{ borderTop: "1px solid var(--border-card)", paddingTop: "14px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <Cloud size={16} color="#0EA5E9" />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minWidth: 0 }}>
+              <Cloud size={16} color="#0EA5E9" style={{ flexShrink: 0 }} />
               <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>
                 Arsip Timelapse Tanaman ({timelapsePhotos.length})
               </span>
@@ -2288,6 +2301,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                   fontWeight: 700,
                   padding: "1px 6px",
                   borderRadius: "6px",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                   background: timelapseSource === "supabase" ? "rgba(16, 185, 129, 0.15)" : "var(--bg-hover)",
                   color: timelapseSource === "supabase" ? "#10B981" : "var(--text-muted)",
                 }}
@@ -2309,6 +2324,7 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                 alignItems: "center",
                 gap: "4px",
                 fontSize: "11px",
+                flexShrink: 0,
               }}
             >
               <RefreshCw size={12} />
@@ -2744,14 +2760,15 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
 
               <div
                 style={{
-                  padding: "14px 18px",
+                  padding: "14px 16px",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  flexWrap: "wrap",
                   gap: "10px",
                 }}
               >
-                <span style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "11.5px", color: "var(--text-muted)", minWidth: 0, flex: "1 1 140px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {previewTimelapse.title}
                 </span>
                 <a
@@ -2770,6 +2787,8 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                     fontSize: "12.5px",
                     fontWeight: 600,
                     textDecoration: "none",
+                    flexShrink: 0,
+                    whiteSpace: "nowrap",
                   }}
                 >
                   <Download size={15} />
@@ -2887,14 +2906,15 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  flexWrap: "wrap",
                   gap: "10px",
                   borderTop: "1px solid var(--border-card)",
                 }}
               >
-                <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "11px", color: "var(--text-muted)", minWidth: 0, flex: "1 1 160px" }}>
                   Format: WebM / MP4 (Siap diputar saat demo aplikasi)
                 </span>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", flexShrink: 0 }}>
                   <a
                     href={recordedVideoUrl}
                     download={`video_demo_tanaman_${new Date().toISOString().slice(0, 10)}.webm`}

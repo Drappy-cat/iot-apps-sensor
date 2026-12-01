@@ -1,0 +1,76 @@
+/* Responsive safety rules and Mobile/Tablet/Web frame polish */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+:root {
+  --app-min-h: 100dvh;
+  --topbar-pad: clamp(14px, 3vw, 20px) clamp(14px, 4vw, 20px) 14px;
+  --page-pad-x: clamp(12px, 3.8vw, 18px);
+}
+
+/* Custom thin scrollbar inside desktop mobile/tablet simulator container */
+.vigna-sim-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.vigna-sim-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.vigna-sim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vigna-sim-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+.vigna-sim-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Standardized top bar spacing with mobile notch safe-area support */
+.vigna-topbar {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  padding-left: clamp(14px, 4vw, 20px) !important;
+  padding-right: clamp(14px, 4vw, 20px) !important;
+  padding-bottom: 14px !important;
+}
+
+.vigna-page-root {
+  min-height: var(--app-min-h, 100dvh);
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Guard grid/flex cards so long badges or tables do not widen narrow screens */
+.vigna-card-safe {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Extra-narrow phone adjustments (<= 380px) */
+@media (max-width: 380px) {
+  .vigna-hide-xs {
+    display: none !important;
+  }
+}

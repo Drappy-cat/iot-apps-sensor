@@ -87,17 +87,17 @@ export function LoginScreen() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 24px 36px",
+        padding: "0 clamp(14px, 4vw, 24px) 28px",
         boxSizing: "border-box",
         position: "relative",
-        overflow: "hidden",
+        overflowX: "clip",
       }}
     >
       {/* ── SPLASH TO LOGIN TRANSITION (GPU opacity/transform ringan 60fps) ── */}
@@ -134,7 +134,7 @@ export function LoginScreen() {
               style={{
                 position: "sticky",
                 top: 0,
-                height: "100vh",
+                height: "var(--app-min-h, 100dvh)",
                 maxHeight: "100%",
                 display: "flex",
                 flexDirection: "column",
@@ -194,8 +194,8 @@ export function LoginScreen() {
         onClick={(e) => toggleTheme(e)}
         style={{
           position: "absolute",
-          top: "24px",
-          right: "24px",
+          top: "16px",
+          right: "16px",
           background: "var(--bg-card)",
           border: "1px solid var(--border-subtle)",
           borderRadius: "50%",
@@ -265,8 +265,8 @@ export function LoginScreen() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          paddingTop: "64px",
-          paddingBottom: "24px",
+          paddingTop: "42px",
+          paddingBottom: "20px",
           zIndex: 10,
         }}
       >
@@ -314,9 +314,11 @@ export function LoginScreen() {
             background: "var(--bg-success-light)",
             color: "#15803D",
             borderRadius: "20px",
-            padding: "4px 14px",
+            padding: "5px 14px",
             fontSize: "12px",
             fontWeight: 500,
+            textAlign: "center",
+            maxWidth: "100%",
           }}
         >
           Sistem Otomasi berbasis Fuzzy Logic & Kamera AI
@@ -330,6 +332,7 @@ export function LoginScreen() {
         transition={{ delay: 0.45, duration: 0.6, ease: "easeOut" }}
         style={{
           width: "100%",
+          maxWidth: "420px",
           background: "var(--bg-card)",
           borderRadius: "24px",
           boxShadow: "0px 4px 24px var(--shadow-color)",
@@ -342,7 +345,7 @@ export function LoginScreen() {
           style={{
             display: "flex",
             background: "var(--bg-hover)",
-            margin: "20px 20px 0",
+            margin: "16px 16px 0",
             borderRadius: "14px",
             padding: "4px",
             gap: "4px",

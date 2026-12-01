@@ -357,26 +357,29 @@ export function AnalyticsScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "92px",
+        paddingBottom: "calc(92px + env(safe-area-inset-bottom, 0px))",
         position: "relative",
+        overflowX: "clip",
       }}
     >
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
-          padding: "52px 20px 16px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
           gap: "10px",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
           <img
             src={logoImg}
             alt="VIGNA SMART"
@@ -386,20 +389,21 @@ export function AnalyticsScreen() {
               borderRadius: "50%",
               border: "1.5px solid #22C55E",
               objectFit: "cover",
+              flexShrink: 0,
             }}
           />
-          <div>
-            <span style={{ fontSize: "19px", fontWeight: 800, color: "var(--text-primary)", display: "block", lineHeight: 1.15 }}>
+          <div style={{ minWidth: 0 }}>
+            <span style={{ fontSize: "clamp(16px, 4.4vw, 19px)", fontWeight: 800, color: "var(--text-primary)", display: "block", lineHeight: 1.15 }}>
               Riwayat & Analitik Sensor
             </span>
-            <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "11px", color: "var(--text-muted)", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               Data Asli Firebase RTDB (Mulai 25 Nov 2026 00:00)
             </span>
           </div>
         </div>
       </div>
 
-      <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
+      <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: "14px", maxWidth: "100%" }}>
         {/* Data Source Switcher: Cloud Firebase RTDB vs Rekaman USB (IndexedDB) */}
         <div
           style={{
@@ -411,9 +415,10 @@ export function AnalyticsScreen() {
             display: "flex",
             flexDirection: "column",
             gap: "10px",
+            minWidth: 0,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <Database size={15} color="#10B981" />
               <span style={{ fontSize: "12.5px", fontWeight: 700, color: "var(--text-primary)" }}>
@@ -450,7 +455,7 @@ export function AnalyticsScreen() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "1fr 1fr",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               gap: "6px",
               background: "var(--bg-hover)",
               padding: "3px",
@@ -669,19 +674,20 @@ export function AnalyticsScreen() {
         </div>
 
         {/* Summary Metric Cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
           <div
             style={{
               background: "var(--bg-card)",
               borderRadius: "16px",
-              padding: "16px",
+              padding: "14px",
               boxShadow: "var(--glow-card)",
               border: "1px solid var(--border-subtle)",
+              minWidth: 0,
             }}
           >
             <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Rata-rata Kelembaban</p>
             <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-              <span style={{ fontSize: "28px", fontWeight: 800, color: "var(--text-primary)" }}>{avgMoisture}</span>
+              <span style={{ fontSize: "clamp(22px, 6vw, 28px)", fontWeight: 800, color: "var(--text-primary)" }}>{avgMoisture}</span>
               <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-muted)" }}>%</span>
             </div>
             <span
@@ -703,9 +709,10 @@ export function AnalyticsScreen() {
             style={{
               background: "var(--bg-card)",
               borderRadius: "16px",
-              padding: "16px",
+              padding: "14px",
               boxShadow: "var(--glow-card)",
               border: "1px solid var(--border-subtle)",
+              minWidth: 0,
             }}
           >
             <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Rata-rata pH Tanah</p>

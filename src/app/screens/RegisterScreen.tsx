@@ -144,7 +144,7 @@ export function RegisterScreen() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--app-min-h, 100dvh)",
           background: "linear-gradient(155deg, #064E3B 0%, #065F46 50%, #047857 100%)",
           display: "flex",
           flexDirection: "column",
@@ -152,7 +152,7 @@ export function RegisterScreen() {
           justifyContent: "center",
           fontFamily: "'Inter', sans-serif",
           gap: "20px",
-          padding: "32px",
+          padding: "32px 20px",
           boxSizing: "border-box",
         }}
       >
@@ -207,18 +207,20 @@ export function RegisterScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
         display: "flex",
         flexDirection: "column",
+        overflowX: "clip",
       }}
     >
       {/* ── Header ── */}
       <div
+        className="vigna-topbar"
         style={{
           background: "linear-gradient(155deg, #064E3B 0%, #065F46 60%, #047857 100%)",
-          padding: "52px 20px 28px",
+          padding: "16px 16px 24px",
           position: "relative",
           overflow: "hidden",
         }}
@@ -365,19 +367,20 @@ export function RegisterScreen() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: "8px",
                 boxSizing: "border-box",
                 transition: "border-color 0.2s ease, box-shadow 0.2s ease",
               }}
             >
               {selectedRole ? (
-                <span>
+                <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   <strong>{selectedRole.label}</strong>
                   <span style={{ color: "var(--text-muted)", fontSize: "12px" }}> — {selectedRole.desc}</span>
                 </span>
               ) : (
                 "Pilih peran akun..."
               )}
-              <motion.div animate={{ rotate: showRoleMenu ? 180 : 0 }} transition={{ duration: 0.2 }}>
+              <motion.div style={{ flexShrink: 0 }} animate={{ rotate: showRoleMenu ? 180 : 0 }} transition={{ duration: 0.2 }}>
                 <ChevronDown size={16} color="var(--icon-muted)" />
               </motion.div>
             </button>
@@ -600,7 +603,7 @@ export function RegisterScreen() {
             background: "linear-gradient(135deg, #064E3B 0%, #10B981 100%)",
             border: "none",
             cursor: "pointer",
-            color: "var(--bg-card)",
+            color: "#FFFFFF",
             fontSize: "15px",
             fontWeight: 700,
             fontFamily: "'Inter', sans-serif",

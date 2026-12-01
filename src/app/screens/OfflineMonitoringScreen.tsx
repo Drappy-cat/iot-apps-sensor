@@ -579,19 +579,23 @@ export function OfflineMonitoringScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "90px",
+        paddingBottom: "calc(90px + env(safe-area-inset-bottom, 0px))",
+        overflowX: "clip",
       }}
     >
       {/* Top App Bar */}
       <div
+        className="vigna-topbar"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "52px 20px 16px",
+          flexWrap: "wrap",
+          gap: "8px",
+          padding: "16px 16px 14px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
           position: "sticky",
@@ -599,7 +603,7 @@ export function OfflineMonitoringScreen() {
           zIndex: 40,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "1 1 220px" }}>
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={() => {
@@ -617,12 +621,13 @@ export function OfflineMonitoringScreen() {
               justifyContent: "center",
               cursor: "pointer",
               color: "var(--text-primary)",
+              flexShrink: 0,
             }}
           >
             <ArrowLeft size={20} />
           </motion.button>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
               <img
                 src={logoImg}
                 alt="VIGNA SMART"
@@ -632,9 +637,10 @@ export function OfflineMonitoringScreen() {
                   borderRadius: "50%",
                   border: "1.5px solid #22C55E",
                   objectFit: "cover",
+                  flexShrink: 0,
                 }}
               />
-              <span style={{ fontSize: "19px", fontWeight: 700, color: "var(--text-heading)" }}>
+              <span style={{ fontSize: "clamp(16px, 4.3vw, 19px)", fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.15 }}>
                 Pantauan Sensor
               </span>
               <span
@@ -645,13 +651,15 @@ export function OfflineMonitoringScreen() {
                   borderRadius: "6px",
                   background: monitoringTab === "online" ? "rgba(16, 185, 129, 0.15)" : "#DBEAFE",
                   color: monitoringTab === "online" ? "#059669" : "#1E40AF",
-                  letterSpacing: "0.5px",
+                  letterSpacing: "0.4px",
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
                 }}
               >
                 {monitoringTab === "online" ? "CLOUD RTDB" : "USB SERIAL"}
               </span>
             </div>
-            <p style={{ fontSize: "12px", color: "var(--text-muted)", margin: "2px 0 0" }}>
+            <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {monitoringTab === "online"
                 ? "Realtime Database • 4 Sensor Multi-Titik & Valve"
                 : "Modbus RTU RS485 • Slave ID 4"}
@@ -660,7 +668,7 @@ export function OfflineMonitoringScreen() {
         </div>
 
         {/* Status Mode Kerja & Jaringan Laptop */}
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0, flexWrap: "wrap" }}>
           <span
             style={{
               padding: "4px 8px",
@@ -669,6 +677,7 @@ export function OfflineMonitoringScreen() {
               color: syncPolicy === "offline_local" ? "#2563EB" : "#16A34A",
               fontSize: "11px",
               fontWeight: 700,
+              whiteSpace: "nowrap",
             }}
           >
             {syncPolicy === "offline_local" ? "Mode Offline" : "Auto-Sync"}
@@ -686,6 +695,7 @@ export function OfflineMonitoringScreen() {
               color: online ? "#16A34A" : "#EF4444",
               fontSize: "11px",
               fontWeight: 600,
+              whiteSpace: "nowrap",
             }}
           >
             {online ? <Wifi size={12} /> : <WifiOff size={12} />}
@@ -695,12 +705,13 @@ export function OfflineMonitoringScreen() {
       </div>
 
       {/* Konten Utama */}
-      <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "14px", maxWidth: "100%" }}>
         
         {/* Switcher Mode: Pantauan Online (Firebase RTDB Cloud) vs Pantauan Offline (USB Modbus) */}
         <div
           style={{
-            display: "flex",
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
             background: "var(--bg-card)",
             borderRadius: "16px",
             padding: "5px",
@@ -717,16 +728,18 @@ export function OfflineMonitoringScreen() {
               localStorage.setItem("iot_monitoring_view_tab", "online");
             }}
             style={{
-              flex: 1,
+              minWidth: 0,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "8px",
-              padding: "10px 12px",
+              gap: "6px",
+              padding: "10px 8px",
               borderRadius: "12px",
               border: "none",
-              fontSize: "12.5px",
+              fontSize: "clamp(11px, 3vw, 12.5px)",
               fontWeight: monitoringTab === "online" ? 700 : 500,
+              lineHeight: 1.25,
+              textAlign: "center",
               background:
                 monitoringTab === "online" ? "linear-gradient(135deg, #10B981, #059669)" : "transparent",
               color: monitoringTab === "online" ? "#FFFFFF" : "var(--text-muted)",
@@ -735,8 +748,8 @@ export function OfflineMonitoringScreen() {
               transition: "all 0.2s ease",
             }}
           >
-            <Cloud size={16} />
-            <span>Pantauan Online (Firebase RTDB)</span>
+            <Cloud size={15} style={{ flexShrink: 0 }} />
+            <span>Online (Firebase)</span>
             {firebaseOnlineStatus === "connected" && (
               <span
                 style={{
@@ -745,6 +758,7 @@ export function OfflineMonitoringScreen() {
                   borderRadius: "50%",
                   background: "#86EFAC",
                   boxShadow: "0 0 6px #86EFAC",
+                  flexShrink: 0,
                 }}
               />
             )}
@@ -758,16 +772,18 @@ export function OfflineMonitoringScreen() {
               localStorage.setItem("iot_monitoring_view_tab", "offline");
             }}
             style={{
-              flex: 1,
+              minWidth: 0,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "8px",
-              padding: "10px 12px",
+              gap: "6px",
+              padding: "10px 8px",
               borderRadius: "12px",
               border: "none",
-              fontSize: "12.5px",
+              fontSize: "clamp(11px, 3vw, 12.5px)",
               fontWeight: monitoringTab === "offline" ? 700 : 500,
+              lineHeight: 1.25,
+              textAlign: "center",
               background:
                 monitoringTab === "offline" ? "linear-gradient(135deg, #3B82F6, #2563EB)" : "transparent",
               color: monitoringTab === "offline" ? "#FFFFFF" : "var(--text-muted)",
@@ -776,8 +792,8 @@ export function OfflineMonitoringScreen() {
               transition: "all 0.2s ease",
             }}
           >
-            <Usb size={16} />
-            <span>Pantauan Offline (USB Modbus)</span>
+            <Usb size={15} style={{ flexShrink: 0 }} />
+            <span>Offline (USB Modbus)</span>
             {connectionStatus === "connected" && (
               <span
                 style={{
@@ -908,7 +924,7 @@ export function OfflineMonitoringScreen() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(2, 1fr)",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                 gap: "10px",
               }}
             >
@@ -1061,32 +1077,32 @@ export function OfflineMonitoringScreen() {
               </div>
 
               {/* 3 Parameter Utama: Kelembaban, Suhu, pH */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
                 {/* Kelembaban */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
                   <Droplets size={16} color="#3B82F6" style={{ margin: "0 auto 4px" }} />
                   <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>Kelembaban</div>
-                  <div style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.Moisture !== undefined ? `${activeOnlineData.Moisture}%` : "--"}
                   </div>
                   <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>50-80%</div>
                 </div>
 
                 {/* Suhu */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
                   <Thermometer size={16} color="#EF4444" style={{ margin: "0 auto 4px" }} />
                   <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>Suhu Tanah</div>
-                  <div style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.Temperature !== undefined ? `${activeOnlineData.Temperature}°C` : "--"}
                   </div>
                   <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>22-30°C</div>
                 </div>
 
                 {/* pH */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
                   <FlaskConical size={16} color="#8B5CF6" style={{ margin: "0 auto 4px" }} />
                   <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>pH Tanah</div>
-                  <div style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.PH !== undefined ? activeOnlineData.PH : "--"}
                   </div>
                   <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>6.0-7.5</div>
@@ -1094,8 +1110,8 @@ export function OfflineMonitoringScreen() {
               </div>
 
               {/* Nutrisi NPK & Daya Hantar Listrik EC */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "6px" }}>
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(115px, 1fr))", gap: "6px" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
                   <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Nitrogen (N)</div>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.N !== undefined ? `${activeOnlineData.N}` : "--"}
@@ -1103,7 +1119,7 @@ export function OfflineMonitoringScreen() {
                   <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
                 </div>
 
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
                   <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Fosfor (P)</div>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.P !== undefined ? `${activeOnlineData.P}` : "--"}
@@ -1111,7 +1127,7 @@ export function OfflineMonitoringScreen() {
                   <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
                 </div>
 
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
                   <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Kalium (K)</div>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.K !== undefined ? `${activeOnlineData.K}` : "--"}
@@ -1119,7 +1135,7 @@ export function OfflineMonitoringScreen() {
                   <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
                 </div>
 
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center" }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
                   <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>EC Listrik</div>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.Conductivity !== undefined ? `${activeOnlineData.Conductivity}` : "--"}
@@ -1140,19 +1156,20 @@ export function OfflineMonitoringScreen() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "12px",
+                minWidth: 0,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                 <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-heading)", display: "flex", alignItems: "center", gap: "6px" }}>
                   <Gauge size={15} color="#3B82F6" />
                   Perbandingan 4 Zona Sensor
                 </span>
-                <span style={{ fontSize: "10px", color: "#16A34A", fontWeight: 700, background: "rgba(34, 197, 94, 0.12)", padding: "2px 6px", borderRadius: "6px" }}>
+                <span style={{ fontSize: "10px", color: "#16A34A", fontWeight: 700, background: "rgba(34, 197, 94, 0.12)", padding: "2px 6px", borderRadius: "6px", flexShrink: 0 }}>
                   Multi-Point Sync
                 </span>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
                 {[
                   { name: "Titik 1 (Utara)", data: firebaseLatest?.sensor_1 },
                   { name: "Titik 2 (Timur)", data: firebaseLatest?.sensor_2 },
@@ -1440,7 +1457,7 @@ export function OfflineMonitoringScreen() {
                 itemLabel="baris"
                 emptyMessage="Belum ada rekaman Firebase pada rentang waktu ini."
               >
-                <div style={{ overflowX: "auto" }}>
+                <div style={{ overflowX: "auto", maxWidth: "100%", WebkitOverflowScrolling: "touch" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px", minWidth: "560px" }}>
                     <thead>
                       <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-muted)" }}>
@@ -1658,8 +1675,8 @@ export function OfflineMonitoringScreen() {
             </div>
           )}
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0, flex: "1 1 200px" }}>
               <div
                 style={{
                   width: "34px",
@@ -1670,12 +1687,13 @@ export function OfflineMonitoringScreen() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  flexShrink: 0,
                 }}
               >
                 {targetHardware === "esp32" ? <Cpu size={18} /> : <Usb size={18} />}
               </div>
-              <div>
-                <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)" }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", display: "block" }}>
                   {targetHardware === "esp32" ? "Port USB ESP32 Dev Module" : "Port USB Arduino Uno R3"}
                 </span>
                 <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "1px 0 0" }}>
@@ -1694,6 +1712,7 @@ export function OfflineMonitoringScreen() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "5px",
+                flexShrink: 0,
                 background:
                   connectionStatus === "connected"
                     ? "rgba(34, 197, 94, 0.15)"
@@ -1730,13 +1749,14 @@ export function OfflineMonitoringScreen() {
           </div>
 
           {/* Opsi Baud Rate & Tombol Aksi */}
-          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
             <select
               value={baudRate}
               disabled={connectionStatus === "connected"}
               onChange={(e) => setBaudRate(Number(e.target.value))}
               style={{
-                flex: 1,
+                flex: "1 1 135px",
+                minWidth: 0,
                 padding: "10px 12px",
                 borderRadius: "10px",
                 border: "1px solid var(--border-subtle)",
@@ -1853,9 +1873,9 @@ export function OfflineMonitoringScreen() {
             border: "1px solid var(--border-subtle)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <Sprout size={18} color="#16A34A" />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+              <Sprout size={18} color="#16A34A" style={{ flexShrink: 0 }} />
               <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-heading)" }}>
                 Nilai Sensor Tanah (3 Parameter Aktif)
               </span>
@@ -1870,6 +1890,7 @@ export function OfflineMonitoringScreen() {
                   background: latestData.status === "OK" ? "rgba(34, 197, 94, 0.15)" : "rgba(239, 68, 68, 0.15)",
                   color: latestData.status === "OK" ? "#16A34A" : "#EF4444",
                   fontWeight: 600,
+                  flexShrink: 0,
                 }}
               >
                 {latestData.status === "OK" ? "Status: Normal" : `Modbus Error (${latestData.status})`}
@@ -1899,7 +1920,7 @@ export function OfflineMonitoringScreen() {
           )}
 
           {/* Grid 3 Parameter Utama: Kelembaban, Suhu, dan pH */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
             {/* Kelembaban */}
             <div
               style={{
@@ -2123,20 +2144,20 @@ export function OfflineMonitoringScreen() {
           )}
 
           {/* Kartu Ringkasan Status Record */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px", marginBottom: "14px" }}>
-            <div style={{ background: "var(--bg-hover)", padding: "8px 6px", borderRadius: "10px", textAlign: "center" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(72px, 1fr))", gap: "8px", marginBottom: "14px" }}>
+            <div style={{ background: "var(--bg-hover)", padding: "8px 6px", borderRadius: "10px", textAlign: "center", minWidth: 0 }}>
               <span style={{ fontSize: "10px", color: "var(--text-muted)", display: "block" }}>Total</span>
               <strong style={{ fontSize: "15px", color: "var(--text-heading)" }}>{stats.total}</strong>
             </div>
-            <div style={{ background: "rgba(59, 130, 246, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center" }}>
+            <div style={{ background: "rgba(59, 130, 246, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center", minWidth: 0 }}>
               <span style={{ fontSize: "10px", color: "#2563EB", display: "block" }}>Lokal</span>
               <strong style={{ fontSize: "15px", color: "#2563EB" }}>{stats.local}</strong>
             </div>
-            <div style={{ background: "rgba(34, 197, 94, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center" }}>
+            <div style={{ background: "rgba(34, 197, 94, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center", minWidth: 0 }}>
               <span style={{ fontSize: "10px", color: "#16A34A", display: "block" }}>Synced</span>
               <strong style={{ fontSize: "15px", color: "#16A34A" }}>{stats.synced}</strong>
             </div>
-            <div style={{ background: "rgba(239, 68, 68, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center" }}>
+            <div style={{ background: "rgba(239, 68, 68, 0.1)", padding: "8px 6px", borderRadius: "10px", textAlign: "center", minWidth: 0 }}>
               <span style={{ fontSize: "10px", color: "#DC2626", display: "block" }}>Gagal</span>
               <strong style={{ fontSize: "15px", color: "#DC2626" }}>{stats.failed}</strong>
             </div>

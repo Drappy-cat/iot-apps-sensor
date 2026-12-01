@@ -2,7 +2,7 @@ import { useNavigate, useLocation } from "react-router";
 import { Home, BarChart2, Cpu, Zap, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import { hapticLight } from "../services/hapticsService";
-import { useViewport } from "../context/ViewportContext";
+import { useViewportMetrics } from "../hooks/useViewportMetrics";
 
 const navItems = [
   { icon: Home, label: "Beranda", path: "/dashboard" },
@@ -15,33 +15,37 @@ const navItems = [
 export function BottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { viewportMode } = useViewport();
+  const { isWeb, isSimulatorBezel, isCompactNav } = useViewportMetrics();
 
-  const isWeb = viewportMode === "web";
-  const isTablet = viewportMode === "tablet";
+  const useFloatingDock = isWeb && !isCompactNav;
 
   return (
     <div
       style={{
         position: "fixed",
-        bottom: isWeb ? "16px" : 0,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: isWeb ? "calc(100% - 32px)" : "100%",
-        maxWidth: isWeb ? "640px" : isTablet ? "768px" : "430px",
+        bottom: useFloatingDock ? "16px" : 0,
+        left: useFloatingDock ? "50%" : 0,
+        transform: useFloatingDock ? "translateX(-50%)" : "none",
+        width: useFloatingDock ? "calc(100% - 32px)" : "100%",
+        maxWidth: useFloatingDock ? "640px" : "100%",
         background: "var(--bg-card)",
-        border: isWeb ? "1px solid var(--border-subtle)" : "none",
-        borderTop: isWeb ? "1px solid var(--border-subtle)" : "1px solid var(--bg-hover)",
-        borderRadius: isWeb ? "24px" : 0,
-        boxShadow: isWeb ? "0px 12px 36px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.05)" : "0px -2px 12px rgba(0,0,0,0.06)",
+        border: useFloatingDock ? "1px solid var(--border-subtle)" : "none",
+        borderTop: useFloatingDock ? "1px solid var(--border-subtle)" : "1px solid var(--bg-hover)",
+        borderRadius: useFloatingDock ? "24px" : 0,
+        boxShadow: useFloatingDock ? "0px 12px 36px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.05)" : "0px -2px 12px rgba(0,0,0,0.06)",
         display: "flex",
         justifyContent: "space-around",
         alignItems: "center",
-        padding: isWeb ? "10px 16px" : "10px 0 16px",
+        padding: useFloatingDock
+          ? "10px 16px"
+          : isSimulatorBezel
+          ? "8px 4px 12px"
+          : "8px 4px calc(10px + env(safe-area-inset-bottom, 0px))",
         zIndex: 100,
         fontFamily: "'Inter', sans-serif",
         backdropFilter: "blur(12px)",
-        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+        boxSizing: "border-box",
       }}
     >
       {navItems.map(({ icon: Icon, label, path }) => {
@@ -55,14 +59,17 @@ export function BottomNav() {
             onClick={() => { hapticLight(); navigate(path); }}
             style={{
               display: "flex",
-              flexDirection: isWeb ? "row" : "column",
+              flexDirection: useFloatingDock ? "row" : "column",
               alignItems: "center",
-              gap: isWeb ? "8px" : "4px",
-              background: isWeb && isActive ? "rgba(59, 130, 246, 0.1)" : "none",
+              justifyContent: "center",
+              flex: useFloatingDock ? "0 1 auto" : "1 1 0",
+              minWidth: 0,
+              gap: useFloatingDock ? "8px" : "3px",
+              background: useFloatingDock && isActive ? "rgba(59, 130, 246, 0.1)" : "none",
               border: "none",
               cursor: "pointer",
-              padding: isWeb ? "6px 14px" : "4px 8px",
-              borderRadius: isWeb ? "12px" : "0",
+              padding: useFloatingDock ? "6px 14px" : "4px 2px",
+              borderRadius: useFloatingDock ? "12px" : "0",
               position: "relative",
               transition: "background 0.2s ease",
             }}
@@ -70,8 +77,8 @@ export function BottomNav() {
             <motion.div
               animate={{
                 color: isActive ? "#3B82F6" : "var(--icon-muted)",
-                y: isWeb ? 0 : isActive ? -4 : 0,
-                scale: isActive ? 1.15 : 1,
+                y: useFloatingDock ? 0 : isActive ? -3 : 0,
+                scale: isActive ? 1.12 : 1,
               }}
               transition={{
                 type: "spring",
@@ -79,7 +86,7 @@ export function BottomNav() {
                 damping: 15,
               }}
             >
-              <Icon size={isWeb ? 20 : 22} strokeWidth={isActive ? 2.5 : 1.8} />
+              <Icon size={useFloatingDock ? 20 : 21} strokeWidth={isActive ? 2.5 : 1.8} />
             </motion.div>
             
             <motion.span
@@ -89,8 +96,12 @@ export function BottomNav() {
               }}
               transition={{ duration: 0.3 }}
               style={{
-                fontSize: isWeb ? "13px" : "11px",
+                fontSize: useFloatingDock ? "13px" : "clamp(10px, 2.7vw, 11px)",
                 fontWeight: isActive ? 600 : 400,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: "100%",
               }}
             >
               {label}
