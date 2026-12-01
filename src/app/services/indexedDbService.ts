@@ -1,8 +1,9 @@
 import { OfflineSensorRecord, SyncStatus } from "../types/sensor";
 
 const DB_NAME = "iot_offline_db";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = "sensor_readings";
+const FIREBASE_CACHE_STORE = "firebase_history_cache";
 
 let dbInstance: IDBDatabase | null = null;
 
@@ -28,6 +29,9 @@ export function openDatabase(): Promise<IDBDatabase> {
         const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
         store.createIndex("idx_syncStatus", "syncStatus", { unique: false });
         store.createIndex("idx_timestamp", "timestamp", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(FIREBASE_CACHE_STORE)) {
+        db.createObjectStore(FIREBASE_CACHE_STORE, { keyPath: "cacheKey" });
       }
     };
 
@@ -266,4 +270,65 @@ export async function clearAllLocalRecords(): Promise<void> {
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
+}
+
+/**
+ * Menyimpan cache hasil query/agregasi riwayat Firebase ke IndexedDB
+ * (Hanya untuk mempercepat pembacaan tanggal lampau tanpa menampung data palsu).
+ */
+export async function setFirebaseHistoryCache<T>(cacheKey: string, value: T): Promise<void> {
+  try {
+    const db = await openDatabase();
+    return new Promise((resolve) => {
+      if (!db.objectStoreNames.contains(FIREBASE_CACHE_STORE)) {
+        resolve();
+        return;
+      }
+      const tx = db.transaction(FIREBASE_CACHE_STORE, "readwrite");
+      const store = tx.objectStore(FIREBASE_CACHE_STORE);
+      store.put({ cacheKey, value, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // ignore cache write failures cleanly
+  }
+}
+
+export async function getFirebaseHistoryCache<T>(cacheKey: string): Promise<T | null> {
+  try {
+    const db = await openDatabase();
+    return new Promise((resolve) => {
+      if (!db.objectStoreNames.contains(FIREBASE_CACHE_STORE)) {
+        resolve(null);
+        return;
+      }
+      const tx = db.transaction(FIREBASE_CACHE_STORE, "readonly");
+      const store = tx.objectStore(FIREBASE_CACHE_STORE);
+      const req = store.get(cacheKey);
+      req.onsuccess = () => resolve(req.result ? (req.result.value as T) : null);
+      req.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function clearFirebaseHistoryCache(): Promise<void> {
+  try {
+    const db = await openDatabase();
+    return new Promise((resolve) => {
+      if (!db.objectStoreNames.contains(FIREBASE_CACHE_STORE)) {
+        resolve();
+        return;
+      }
+      const tx = db.transaction(FIREBASE_CACHE_STORE, "readwrite");
+      const store = tx.objectStore(FIREBASE_CACHE_STORE);
+      store.clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // ignore
+  }
 }

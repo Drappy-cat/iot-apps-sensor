@@ -57,6 +57,22 @@ export const router = createBrowserRouter([
     },
   },
   {
+    path: "/valve-log",
+    ErrorBoundary: RouteErrorBoundary,
+    lazy: async () => {
+      const { ScheduleScreen } = await import("./screens/ScheduleScreen");
+      return { Component: ScheduleScreen };
+    },
+  },
+  {
+    path: "/valve-log",
+    ErrorBoundary: RouteErrorBoundary,
+    lazy: async () => {
+      const { ScheduleScreen } = await import("./screens/ScheduleScreen");
+      return { Component: ScheduleScreen };
+    },
+  },
+  {
     path: "/settings",
     ErrorBoundary: RouteErrorBoundary,
     lazy: async () => {

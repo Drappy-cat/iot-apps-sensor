@@ -47,6 +47,7 @@ import {
   Smartphone,
   Monitor,
   Tablet,
+  Zap,
 } from "lucide-react";
 import { router } from "../routes";
 import { useViewport } from "../context/ViewportContext";
@@ -161,7 +162,7 @@ const DEV_ROUTES: DevRouteItem[] = [
     icon: Usb,
     color: "#10B981",
     badge: "Firebase + Serial",
-    description: "Pantauan sensor tanah 7-in-1 real-time: Mode Online via Firebase RTDB (test_kalibrasi 4 titik sejak 00:30) & Mode Offline via USB Modbus Serial.",
+    description: "Pantauan sensor tanah 7-in-1 real-time: Mode Online via Firebase RTDB (mulai 25 Nov 2026 00:00 WIB, filter Per Menit/Jam/Hari, 20 baris/slide) & Mode Offline via USB Modbus Serial.",
     testChecklist: [
       "Koneksi Web Serial API (Chrome/Edge)",
       "Pembacaan data realtime dari Arduino Uno R3",
@@ -187,18 +188,18 @@ const DEV_ROUTES: DevRouteItem[] = [
   },
   {
     id: "schedule",
-    name: "Jadwal Otomasi Pompa",
+    name: "Log Buka-Tutup Solenoid Valve",
     path: "/schedule",
-    category: "config",
-    categoryLabel: "Kontrol & Konfigurasi",
-    icon: Clock,
+    category: "iot",
+    categoryLabel: "Monitoring & IoT",
+    icon: Zap,
     color: "#EC4899",
-    badge: "Otomasi",
-    description: "Pengaturan timer penyiraman berkala, durasi aktif pompa, jadwal waktu harian/spesifik, dan status aktif/nonaktif.",
+    badge: "Firebase Live",
+    description: "Log sistem buka-tutup Solenoid Valve (waktu OPEN & CLOSED, durasi, debit mL, filter Per Menit / Jam / Hari sejak 25 Nov 2026 00:00 WIB) dengan paginasi 20 baris per slide.",
     testChecklist: [
-      "Daftar jadwal penyiraman pagi & sore",
-      "Toggle on/off saklar jadwal otomatis",
-      "Pengaturan durasi semprot (menit/detik)",
+      "Log waktu OPEN & CLOSED Solenoid Valve dari Firebase",
+      "Filter Sesi Buka-Tutup, Per Menit, Per Jam, dan Per Hari",
+      "Paginasi 20 baris per slide & geser kiri/kanan",
     ],
   },
   {

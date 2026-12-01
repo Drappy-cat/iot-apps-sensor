@@ -1,118 +1,210 @@
-import { useState, useEffect } from "react";
-import { Plus, Sun, Clock, X, Droplets, Sprout } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import {
+  Zap,
+  Droplets,
+  Clock,
+  ArrowRight,
+  Activity,
+  CheckCircle2,
+  Eye,
+  Database,
+  RefreshCw,
+} from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import logoImg from "../../assets/logo.png";
 import { BottomNav } from "../components/BottomNav";
-import { getActiveUser } from "../utils/authHelper";
-import { hapticSuccess, hapticWarning } from "../services/hapticsService";
+import { PaginatedLogContainer } from "../components/PaginatedLogContainer";
+import { LogFilterBar } from "../components/LogFilterBar";
+import {
+  HISTORY_START_DATE,
+  LOG_PAGE_SIZE,
+  fetchValveLogsPage,
+  getAvailableFirebaseDates,
+  computePageForDateAndHour,
+  formatDurationId,
+  formatShortDateId,
+  resetFirebaseHistoryCache,
+  type ValveLogViewMode,
+  type SortOrder,
+  type ValveSessionEvent,
+  type FirebaseReadingRow,
+} from "../services/firebaseHistoryService";
+import { getSavedFirebaseConfig } from "../services/firebaseService";
+import { hapticLight, hapticSuccess } from "../services/hapticsService";
 
-interface Schedule {
-  id: number;
-  title: string;
-  time: string;
-  targetMoisture: number;
-  iconType: "droplets" | "sprout" | "sun";
-  iconColor: string;
-  iconBg: string;
-  active: boolean;
+interface LiveValveStatus {
+  ValveStatus: string;
+  Debit: number;
+  TotalDebit: number;
+  AvgMoisture: number;
+  DateTime: string;
 }
 
 export function ScheduleScreen() {
-  const activeUser = getActiveUser();
+  const [viewMode, setViewMode] = useState<ValveLogViewMode>("sessions");
+  const [selectedDate, setSelectedDate] = useState<string>("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [page, setPage] = useState<number>(1);
+  const [availableDates, setAvailableDates] = useState<string[]>([HISTORY_START_DATE]);
+
+  const [sessionItems, setSessionItems] = useState<ValveSessionEvent[]>([]);
+  const [intervalItems, setIntervalItems] = useState<FirebaseReadingRow[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [summary, setSummary] = useState<{
+    totalOpenSessions: number;
+    totalPulseEvents: number;
+    totalWaterMl: number;
+    totalDurationSec: number;
+    lastEvent: ValveSessionEvent | null;
+  }>({
+    totalOpenSessions: 0,
+    totalPulseEvents: 0,
+    totalWaterMl: 0,
+    totalDurationSec: 0,
+    lastEvent: null,
+  });
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [liveStatus, setLiveStatus] = useState<LiveValveStatus | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (toastMessage) {
-      const timer = setTimeout(() => setToastMessage(null), 3000);
-      return () => clearTimeout(timer);
-    }
+    if (!toastMessage) return;
+    const t = setTimeout(() => setToastMessage(null), 3200);
+    return () => clearTimeout(t);
   }, [toastMessage]);
 
-  const [schedules, setSchedules] = useState<Schedule[]>(() => {
-    const saved = localStorage.getItem("iot_schedules");
-    if (saved) {
+  // Polling live status katup langsung dari Firebase (/test_kalibrasi/latest.json)
+  useEffect(() => {
+    let active = true;
+    const baseUrl = (
+      getSavedFirebaseConfig().databaseURL ||
+      "https://agriculture-esp32-2f547-default-rtdb.asia-southeast1.firebasedatabase.app"
+    ).replace(/\/$/, "");
+
+    const pollLive = async () => {
       try {
-        return JSON.parse(saved);
-      } catch (e) {
-        // ignore
+        const res = await fetch(`${baseUrl}/test_kalibrasi/latest.json`, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && active) setLiveStatus(json);
+      } catch {
+        // ignore intermittent network hiccup
       }
-    }
-    return [
-      {
-        id: 1,
-        title: "Irigasi Pagi Hari",
-        time: "06:00 – 07:30",
-        targetMoisture: 70,
-        iconType: "droplets",
-        iconColor: "#3B82F6",
-        iconBg: "#EFF6FF",
-        active: true,
-      },
-      {
-        id: 2,
-        title: "Penyiraman Sore Hari",
-        time: "16:00 – 17:30",
-        targetMoisture: 65,
-        iconType: "sun",
-        iconColor: "#F97316",
-        iconBg: "#FFF7ED",
-        active: false,
-      },
-      {
-        id: 3,
-        title: "Pengkondisi pH Tanah",
-        time: "08:00 – 09:00",
-        targetMoisture: 68,
-        iconType: "sprout",
-        iconColor: "#10B981",
-        iconBg: "#ECFDF5",
-        active: true,
-      },
-    ];
-  });
+    };
+
+    pollLive();
+    const id = setInterval(pollLive, 4000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  const loadValveLogs = useCallback(
+    async (forceRefresh = false) => {
+      setIsLoading(true);
+      try {
+        const result = await fetchValveLogsPage({
+          viewMode,
+          dateFilter: selectedDate,
+          sortOrder,
+          page,
+          pageSize: LOG_PAGE_SIZE,
+          forceRefresh,
+        });
+
+        setSummary(result.summary);
+
+        if (viewMode === "sessions" && result.sessions) {
+          setSessionItems(result.sessions.items);
+          setIntervalItems([]);
+          setTotalItems(result.sessions.totalItems);
+          setTotalPages(result.sessions.totalPages);
+          setAvailableDates(result.sessions.availableDates);
+          if (result.sessions.page !== page) setPage(result.sessions.page);
+        } else if (result.rows) {
+          setIntervalItems(result.rows.items);
+          setSessionItems([]);
+          setTotalItems(result.rows.totalItems);
+          setTotalPages(result.rows.totalPages);
+          setAvailableDates(result.rows.availableDates);
+          if (result.rows.page !== page) setPage(result.rows.page);
+        }
+
+        if (forceRefresh) {
+          hapticSuccess();
+          setToastMessage("Data Log Solenoid Valve berhasil disinkronkan dari Firebase RTDB!");
+        }
+      } catch (err) {
+        console.warn("Gagal memuat Log Solenoid Valve:", err);
+        setToastMessage("Gagal memuat log dari Firebase. Periksa koneksi internet.");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [viewMode, selectedDate, sortOrder, page]
+  );
 
   useEffect(() => {
-    localStorage.setItem("iot_schedules", JSON.stringify(schedules));
-  }, [schedules]);
+    loadValveLogs(false);
+  }, [loadValveLogs]);
 
-  const toggleSchedule = (id: number) => {
-    if (activeUser.role === "viewer") {
-      hapticWarning();
-      setToastMessage("Akses Ditolak: Peran Viewer tidak diizinkan mengubah jadwal.");
-      return;
-    }
-    hapticSuccess();
-    setSchedules((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, active: !s.active } : s))
-    );
+  const handleModeChange = (nextMode: ValveLogViewMode) => {
+    setViewMode(nextMode);
+    setPage(1);
   };
 
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newStartTime, setNewStartTime] = useState("08:00");
-  const [newEndTime, setNewEndTime] = useState("09:00");
-  const [newMoisture, setNewMoisture] = useState(65);
-
-  const handleAddSchedule = () => {
-    if (!newTitle.trim()) return;
-    hapticSuccess();
-    const newSchedule: Schedule = {
-      id: Date.now(),
-      title: newTitle,
-      time: `${newStartTime} – ${newEndTime}`,
-      targetMoisture: newMoisture,
-      iconType: "droplets",
-      iconColor: "#3B82F6",
-      iconBg: "#EFF6FF",
-      active: true,
-    };
-    setSchedules([...schedules, newSchedule]);
-    setIsModalOpen(false);
-    setNewTitle("");
-    setNewStartTime("08:00");
-    setNewEndTime("09:00");
-    setNewMoisture(65);
+  const handleDateChange = (nextDate: string) => {
+    setSelectedDate(nextDate);
+    setPage(1);
   };
+
+  const handleSortOrderChange = (nextOrder: SortOrder) => {
+    setSortOrder(nextOrder);
+    setPage(1);
+  };
+
+  const handleJumpHour = async (hour: number) => {
+    const dates =
+      selectedDate !== "all"
+        ? [selectedDate]
+        : availableDates.length > 0
+        ? availableDates
+        : await getAvailableFirebaseDates();
+    const targetDate = selectedDate !== "all" ? selectedDate : dates[0] || HISTORY_START_DATE;
+    const targetPage = computePageForDateAndHour({
+      granularity: viewMode,
+      targetDate,
+      targetHour: hour,
+      dates,
+      sortOrder,
+      pageSize: LOG_PAGE_SIZE,
+    });
+    setPage(targetPage);
+    setToastMessage(`Melompat ke ${formatShortDateId(targetDate)} pukul ${String(hour).padStart(2, "0")}:00 WIB (Slide ${targetPage})`);
+  };
+
+  const handleInspectEventMinute = (ev: ValveSessionEvent) => {
+    hapticLight();
+    const hourNum = parseInt(ev.openTime.slice(0, 2), 10) || 0;
+    const minNum = parseInt(ev.openTime.slice(3, 5), 10) || 0;
+    const minutePage = Math.floor((hourNum * 60 + minNum) / LOG_PAGE_SIZE) + 1;
+    setSelectedDate(ev.date);
+    setSortOrder("asc");
+    setViewMode("minute");
+    setPage(minutePage);
+    setToastMessage(`Menampilkan menit kejadian ${ev.dateLabel} pukul ${ev.openTime} WIB`);
+  };
+
+  const handleHardRescan = async () => {
+    await resetFirebaseHistoryCache();
+    await loadValveLogs(true);
+  };
+
+  const isValveOpenLive = String(liveStatus?.ValveStatus || "").toUpperCase() === "OPEN";
+  const lastEvent = summary.lastEvent;
 
   return (
     <div
@@ -120,310 +212,532 @@ export function ScheduleScreen() {
         minHeight: "100vh",
         background: "var(--bg-app)",
         fontFamily: "'Inter', sans-serif",
-        paddingBottom: "80px",
+        paddingBottom: "92px",
         position: "relative",
       }}
     >
       {/* Top App Bar */}
       <div
         style={{
-          padding: "56px 20px 16px",
+          padding: "52px 20px 16px",
           background: "var(--bg-card)",
           boxShadow: "var(--glow-card)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: "12px",
+          position: "sticky",
+          top: 0,
+          zIndex: 40,
         }}
       >
-        <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--text-primary)" }}>
-          Jadwal Otomasi
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <img
+            src={logoImg}
+            alt="VIGNA SMART"
+            style={{
+              width: "34px",
+              height: "34px",
+              borderRadius: "50%",
+              border: "2px solid #22C55E",
+              objectFit: "cover",
+            }}
+          />
+          <div>
+            <h1 style={{ fontSize: "18px", fontWeight: 800, color: "var(--text-heading)", margin: 0, lineHeight: 1.2 }}>
+              Log Solenoid Valve
+            </h1>
+            <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+              Firebase RTDB • Mulai 25 Nov 2026 00:00 WIB
+            </span>
+          </div>
+        </div>
 
-        <button
-          onClick={() => {
-            if (activeUser.role === "viewer") {
-              setToastMessage("Akses Ditolak: Peran Viewer tidak dapat menambahkan jadwal.");
-            } else {
-              setIsModalOpen(true);
-            }
-          }}
+        {/* Status Katup Live Badge */}
+        <div
           style={{
-            background: "#3B82F6",
-            border: "none",
-            borderRadius: "12px",
-            width: "36px",
-            height: "36px",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            color: "white",
-            boxShadow: "0px 4px 12px rgba(59,130,246,0.3)",
+            gap: "6px",
+            padding: "5px 10px",
+            borderRadius: "20px",
+            background: isValveOpenLive ? "rgba(34, 197, 94, 0.16)" : "var(--bg-hover)",
+            border: `1px solid ${isValveOpenLive ? "#22C55E" : "var(--border-subtle)"}`,
           }}
         >
-          <Plus size={20} strokeWidth={2.5} />
-        </button>
+          <span
+            style={{
+              width: "8px",
+              height: "8px",
+              borderRadius: "50%",
+              background: isValveOpenLive ? "#22C55E" : "#64748B",
+            }}
+          />
+          <span
+            style={{
+              fontSize: "11px",
+              fontWeight: 800,
+              color: isValveOpenLive ? "#16A34A" : "var(--text-secondary)",
+            }}
+          >
+            {isValveOpenLive ? "OPEN" : "CLOSED"}
+          </span>
+        </div>
       </div>
 
-      <div style={{ padding: "20px 16px", display: "flex", flexDirection: "column", gap: "14px" }}>
-        {schedules.map((item) => (
+      <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
+        {/* Ringkasan Eksekutif Katup Solenoid (Data Langsung dari Firebase) */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
+          {/* Kartu 1: Status & Debit Live */}
           <div
-            key={item.id}
             style={{
               background: "var(--bg-card)",
               borderRadius: "16px",
-              padding: "16px",
+              padding: "14px",
               boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              border: item.active ? "1.5px solid #BFDBFE" : "1.5px solid transparent",
-              transition: "border-color 0.2s",
+              flexDirection: "column",
+              gap: "4px",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "12px",
-                  background: item.iconBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: item.iconColor,
-                  flexShrink: 0,
-                }}
-              >
-                {item.iconType === "droplets" ? (
-                  <Droplets size={22} strokeWidth={2} />
-                ) : item.iconType === "sprout" ? (
-                  <Sprout size={22} strokeWidth={2} />
-                ) : (
-                  <Sun size={22} strokeWidth={2} />
-                )}
-              </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--text-muted)" }}>
+              <Zap size={14} color="#F59E0B" />
+              <span>Katup Saat Ini (Live)</span>
+            </div>
+            <div style={{ fontSize: "18px", fontWeight: 800, color: isValveOpenLive ? "#16A34A" : "var(--text-heading)" }}>
+              {isValveOpenLive ? "TERBUKA (OPEN)" : "TERTUTUP"}
+            </div>
+            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
+              Debit: <strong>{liveStatus?.Debit !== undefined ? `${liveStatus.Debit.toFixed(2)} L/m` : "0.00 L/m"}</strong> •{" "}
+              {liveStatus?.DateTime ? liveStatus.DateTime.slice(11) : "--"}
+            </span>
+          </div>
+
+          {/* Kartu 2: Total Kejadian Buka */}
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "16px",
+              padding: "14px",
+              boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--text-muted)" }}>
+              <Activity size={14} color="#10B981" />
+              <span>Total Aktivitas Buka</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "6px" }}>
+              <span style={{ fontSize: "20px", fontWeight: 800, color: "#10B981" }}>
+                {summary.totalOpenSessions} Sesi
+              </span>
+              {summary.totalPulseEvents > 0 && (
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "#3B82F6" }}>
+                  +{summary.totalPulseEvents} Pulsa
+                </span>
+              )}
+            </div>
+            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
+              Total Durasi: <strong>{formatDurationId(summary.totalDurationSec)}</strong>
+            </span>
+          </div>
+
+          {/* Kartu 3: Total Volume Air */}
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "16px",
+              padding: "14px",
+              boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--text-muted)" }}>
+              <Droplets size={14} color="#3B82F6" />
+              <span>Volume Air Tersalurkan</span>
+            </div>
+            <div style={{ fontSize: "18px", fontWeight: 800, color: "#3B82F6" }}>
+              {summary.totalWaterMl >= 1000
+                ? `${(summary.totalWaterMl / 1000).toFixed(2)} L`
+                : `${summary.totalWaterMl} mL`}
+            </div>
+            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
+              Total akumulasi: {summary.totalWaterMl.toLocaleString("id-ID")} mL
+            </span>
+          </div>
+
+          {/* Kartu 4: Terakhir OPEN -> CLOSED */}
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "16px",
+              padding: "14px",
+              boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--text-muted)" }}>
+              <Clock size={14} color="#8B5CF6" />
+              <span>Buka / Aliran Terakhir</span>
+            </div>
+            <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", fontFamily: "monospace" }}>
+              {lastEvent ? `${lastEvent.openTime} → ${lastEvent.closeTime.slice(0, 8)}` : "Belum ada"}
+            </div>
+            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
+              {lastEvent ? `${lastEvent.dateLabel} • Lengas ${lastEvent.moistureStart}%→${lastEvent.moistureEnd}%` : "Menunggu data OPEN"}
+            </span>
+          </div>
+        </div>
+
+        {/* Kartu Utama Log Solenoid Valve */}
+        <div
+          style={{
+            background: "var(--bg-card)",
+            borderRadius: "18px",
+            padding: "16px",
+            border: "1px solid var(--border-subtle)",
+            boxShadow: "var(--glow-card)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <Database size={16} color="#10B981" />
               <div>
-                <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-primary)", margin: "0 0 2px" }}>
-                  {item.title}
+                <h2 style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-heading)", margin: 0 }}>
+                  Riwayat Buka & Tutup Solenoid
+                </h2>
+                <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "1px 0 0" }}>
+                  Sumber asli Firebase RTDB • Dibatasi 20 baris per slide agar ringan
                 </p>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <Clock size={12} color="var(--icon-muted)" />
-                  <span style={{ fontSize: "12px", color: "var(--icon-muted)" }}>{item.time}</span>
-                  <span style={{ fontSize: "12px", color: "var(--icon-muted)" }}>•</span>
-                  <span style={{ fontSize: "12px", color: "#3B82F6", fontWeight: 600 }}>
-                    Target {item.targetMoisture}%
-                  </span>
-                </div>
               </div>
             </div>
 
-            {/* Toggle Switch */}
-            <motion.div
-              onClick={() => toggleSchedule(item.id)}
-              animate={{
-                background: item.active ? "#22C55E" : "var(--border-strong)",
-                boxShadow: item.active ? "0px 2px 8px rgba(34,197,94,0.35)" : "none",
-              }}
+            <button
+              type="button"
+              onClick={handleHardRescan}
+              disabled={isLoading}
+              title="Hapus cache lokal & pindai ulang seluruh tanggal langsung dari Firebase RTDB"
               style={{
-                width: "48px",
-                height: "28px",
-                borderRadius: "14px",
-                cursor: "pointer",
-                position: "relative",
-                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "5px 10px",
+                borderRadius: "9px",
+                border: "1px solid var(--border-subtle)",
+                background: "var(--bg-hover)",
+                color: "var(--text-secondary)",
+                fontSize: "11px",
+                fontWeight: 600,
+                cursor: isLoading ? "wait" : "pointer",
               }}
             >
-              <motion.div
-                animate={{ x: item.active ? 20 : 0 }}
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                style={{
-                  position: "absolute",
-                  top: "3px",
-                  left: "3px",
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "50%",
-                  background: "white",
-                  boxShadow: "0px 2px 4px rgba(0,0,0,0.2)",
-                }}
-              />
-            </motion.div>
+              <RefreshCw size={11} className={isLoading ? "animate-spin" : ""} />
+              <span>Pindai Ulang DB</span>
+            </button>
           </div>
-        ))}
-      </div>
 
-      {/* Modal Add Schedule */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(0,0,0,0.5)",
-              zIndex: 999,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "20px",
-            }}
+          <LogFilterBar<ValveLogViewMode>
+            granularityOptions={[
+              { id: "sessions", label: "Sesi Open/Close" },
+              { id: "minute", label: "Per Menit" },
+              { id: "hour", label: "Per Jam" },
+              { id: "day", label: "Per Hari" },
+            ]}
+            activeGranularity={viewMode}
+            onGranularityChange={handleModeChange}
+            availableDates={availableDates}
+            dateFilter={selectedDate}
+            onDateFilterChange={handleDateChange}
+            sortOrder={sortOrder}
+            onSortOrderChange={handleSortOrderChange}
+            onRefreshLive={() => loadValveLogs(true)}
+            isRefreshing={isLoading}
+            onQuickJumpHour={handleJumpHour}
+            accentColor="#10B981"
+          />
+
+          <PaginatedLogContainer
+            page={page}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={LOG_PAGE_SIZE}
+            currentCount={viewMode === "sessions" ? sessionItems.length : intervalItems.length}
+            onPageChange={setPage}
+            isLoading={isLoading}
+            itemLabel={viewMode === "sessions" ? "aktivitas katup" : "baris log"}
+            emptyMessage="Tidak ditemukan catatan pembukaan Solenoid Valve pada rentang ini."
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              style={{
-                background: "var(--bg-card)",
-                borderRadius: "20px",
-                padding: "24px",
-                width: "100%",
-                maxWidth: "360px",
-                boxShadow: "0px 10px 30px rgba(0,0,0,0.2)",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-                <span style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-primary)" }}>
-                  Tambah Jadwal Baru
-                </span>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "20px" }}>
-                <div>
-                  <label style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginBottom: "4px" }}>
-                    Nama Jadwal
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: Irigasi Tetes Sore"
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px",
-                      borderRadius: "10px",
-                      border: "1px solid var(--border-subtle)",
-                      background: "var(--bg-input)",
-                      color: "var(--text-primary)",
-                      fontFamily: "'Inter', sans-serif",
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                  <div>
-                    <label style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginBottom: "4px" }}>
-                      Waktu Mulai
-                    </label>
-                    <input
-                      type="time"
-                      value={newStartTime}
-                      onChange={(e) => setNewStartTime(e.target.value)}
+            {/* TAMPILAN 1: SESI OPEN -> CLOSED (Timeline Lengkap) */}
+            {viewMode === "sessions" ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {sessionItems.map((ev) => {
+                  const isOpenClose = ev.eventType === "OPEN_CLOSE";
+                  return (
+                    <div
+                      key={ev.id}
                       style={{
-                        width: "100%",
-                        padding: "10px",
-                        borderRadius: "10px",
-                        border: "1px solid var(--border-subtle)",
-                        background: "var(--bg-input)",
-                        color: "var(--text-primary)",
-                        fontFamily: "'Inter', sans-serif",
+                        background: "var(--bg-app)",
+                        borderRadius: "14px",
+                        padding: "13px 14px",
+                        border: isOpenClose
+                          ? "1.5px solid rgba(34, 197, 94, 0.35)"
+                          : "1px solid var(--border-subtle)",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "8px",
                       }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginBottom: "4px" }}>
-                      Waktu Selesai
-                    </label>
-                    <input
-                      type="time"
-                      value={newEndTime}
-                      onChange={(e) => setNewEndTime(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "10px",
-                        borderRadius: "10px",
-                        border: "1px solid var(--border-subtle)",
-                        background: "var(--bg-input)",
-                        color: "var(--text-primary)",
-                        fontFamily: "'Inter', sans-serif",
-                      }}
-                    />
-                  </div>
-                </div>
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <span
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: 800,
+                              padding: "3px 8px",
+                              borderRadius: "6px",
+                              background: isOpenClose ? "rgba(34, 197, 94, 0.16)" : "rgba(59, 130, 246, 0.15)",
+                              color: isOpenClose ? "#16A34A" : "#2563EB",
+                            }}
+                          >
+                            {isOpenClose ? "SOLENOID OPEN → CLOSED" : "PULSA ALIRAN AIR"}
+                          </span>
+                          <span style={{ fontSize: "11.5px", fontWeight: 700, color: "var(--text-heading)" }}>
+                            {ev.dateLabel}
+                          </span>
+                        </div>
 
-                <div>
-                  <label style={{ fontSize: "12px", color: "var(--text-muted)", display: "block", marginBottom: "4px" }}>
-                    Target Kelembaban ({newMoisture}%)
-                  </label>
-                  <input
-                    type="range"
-                    min={30}
-                    max={90}
-                    value={newMoisture}
-                    onChange={(e) => setNewMoisture(Number(e.target.value))}
-                    style={{ width: "100%", accentColor: "#3B82F6", height: "6px", cursor: "pointer" }}
-                  />
-                </div>
+                        <button
+                          type="button"
+                          onClick={() => handleInspectEventMinute(ev)}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            padding: "4px 9px",
+                            borderRadius: "8px",
+                            border: "1px solid var(--border-subtle)",
+                            background: "var(--bg-card)",
+                            color: "#3B82F6",
+                            fontSize: "10.5px",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Eye size={12} /> Lihat Detail Menit
+                        </button>
+                      </div>
+
+                      {/* Bar Waktu OPEN dan CLOSED yang Jelas */}
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr auto 1fr",
+                          alignItems: "center",
+                          gap: "8px",
+                          background: "var(--bg-card)",
+                          padding: "10px 12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--border-subtle)",
+                        }}
+                      >
+                        <div>
+                          <span style={{ fontSize: "9.5px", color: "var(--text-muted)", display: "block", fontWeight: 600 }}>
+                            WAKTU OPEN
+                          </span>
+                          <strong style={{ fontSize: "14px", fontFamily: "monospace", color: "#16A34A" }}>
+                            {ev.openTime} WIB
+                          </strong>
+                        </div>
+
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                          <ArrowRight size={15} color="var(--text-muted)" />
+                          <span style={{ fontSize: "10px", fontWeight: 700, color: "#10B981" }}>
+                            {formatDurationId(ev.durationSec)}
+                          </span>
+                        </div>
+
+                        <div style={{ textAlign: "right" }}>
+                          <span style={{ fontSize: "9.5px", color: "var(--text-muted)", display: "block", fontWeight: 600 }}>
+                            WAKTU CLOSED
+                          </span>
+                          <strong style={{ fontSize: "14px", fontFamily: "monospace", color: "#EF4444" }}>
+                            {ev.closeTime} WIB
+                          </strong>
+                        </div>
+                      </div>
+
+                      {/* Statistik Perubahan Sensor & Debit */}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "8px",
+                          fontSize: "11px",
+                          color: "var(--text-secondary)",
+                        }}
+                      >
+                        <span>
+                          💧 Air Masuk:{" "}
+                          <strong style={{ color: "#3B82F6" }}>
+                            +{ev.debitDeltaMl.toLocaleString("id-ID")} mL ({(ev.debitDeltaMl / 1000).toFixed(2)} L)
+                          </strong>{" "}
+                          {ev.maxDebit > 0 ? `• Puncak ${ev.maxDebit} L/m` : ""}
+                        </span>
+                        <span>
+                          🌱 Lengas:{" "}
+                          <strong>
+                            {ev.moistureStart}% → {ev.moistureEnd}%
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-
-              <button
-                onClick={handleAddSchedule}
-                style={{
-                  width: "100%",
-                  padding: "12px",
-                  borderRadius: "12px",
-                  border: "none",
-                  background: "#3B82F6",
-                  color: "white",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                Simpan Jadwal
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ) : (
+              /* TAMPILAN 2: PER MENIT / PER JAM / PER HARI (20 Baris per Slide) */
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px", minWidth: "540px" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-muted)" }}>
+                      <th style={{ padding: "8px 6px" }}>Tanggal & Waktu</th>
+                      <th style={{ padding: "8px 6px" }}>Status Katup</th>
+                      <th style={{ padding: "8px 6px" }}>Waktu Open → Close</th>
+                      <th style={{ padding: "8px 6px" }}>Durasi</th>
+                      <th style={{ padding: "8px 6px" }}>Debit / Δ Air</th>
+                      <th style={{ padding: "8px 6px" }}>Lengas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {intervalItems.map((r) => {
+                      const isActive = r.hadValveOpen || r.valveStatus === "OPEN" || r.debitDeltaMl > 0;
+                      return (
+                        <tr
+                          key={r.id}
+                          style={{
+                            borderBottom: "1px solid var(--border-subtle)",
+                            background: isActive ? "rgba(16, 185, 129, 0.07)" : "transparent",
+                          }}
+                        >
+                          <td style={{ padding: "9px 6px", whiteSpace: "nowrap" }}>
+                            <div style={{ fontWeight: 700, color: "var(--text-heading)" }}>{r.timeLabel}</div>
+                            <div style={{ fontSize: "10px", color: "var(--text-muted)" }}>{r.dateLabel}</div>
+                          </td>
+                          <td style={{ padding: "9px 6px" }}>
+                            {!r.hasData ? (
+                              <span style={{ fontSize: "10px", color: "var(--text-disabled)" }}>Tidak ada rekaman</span>
+                            ) : r.valveStatus === "OPEN" ? (
+                              <span
+                                style={{
+                                  fontSize: "10px",
+                                  fontWeight: 800,
+                                  padding: "3px 7px",
+                                  borderRadius: "6px",
+                                  background: "rgba(34, 197, 94, 0.16)",
+                                  color: "#16A34A",
+                                }}
+                              >
+                                OPEN {r.openCount > 1 ? `(${r.openCount}x)` : ""}
+                              </span>
+                            ) : r.debitDeltaMl > 0 ? (
+                              <span
+                                style={{
+                                  fontSize: "10px",
+                                  fontWeight: 800,
+                                  padding: "3px 7px",
+                                  borderRadius: "6px",
+                                  background: "rgba(59, 130, 246, 0.15)",
+                                  color: "#2563EB",
+                                }}
+                              >
+                                ALIRAN AIR
+                              </span>
+                            ) : (
+                              <span
+                                style={{
+                                  fontSize: "10px",
+                                  fontWeight: 700,
+                                  padding: "3px 7px",
+                                  borderRadius: "6px",
+                                  background: "var(--bg-hover)",
+                                  color: "var(--text-muted)",
+                                }}
+                              >
+                                CLOSED
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ padding: "9px 6px", fontFamily: "monospace", fontSize: "11px", color: isActive ? "#16A34A" : "var(--text-muted)" }}>
+                            {r.openWindowLabel || (r.hasData ? "Tertutup penuh" : "--")}
+                          </td>
+                          <td style={{ padding: "9px 6px", fontWeight: 600 }}>
+                            {r.openDurationSec > 0 ? formatDurationId(r.openDurationSec) : "0 dtk"}
+                          </td>
+                          <td style={{ padding: "9px 6px" }}>
+                            {r.debitDeltaMl > 0 ? (
+                              <span style={{ fontWeight: 700, color: "#3B82F6" }}>
+                                +{r.debitDeltaMl.toLocaleString("id-ID")} mL
+                              </span>
+                            ) : (
+                              <span style={{ color: "var(--text-muted)" }}>0 mL</span>
+                            )}
+                          </td>
+                          <td style={{ padding: "9px 6px", fontWeight: 700, color: r.hasData ? "#10B981" : "var(--text-disabled)" }}>
+                            {r.hasData ? `${r.avgMoisture}%` : "--"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </PaginatedLogContainer>
+        </div>
+      </div>
 
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
-            className="no-invert"
-            initial={{ opacity: 0, y: 50, x: "-50%" }}
+            initial={{ opacity: 0, y: 30, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: 50, x: "-50%" }}
+            exit={{ opacity: 0, y: 30, x: "-50%" }}
             style={{
               position: "fixed",
               bottom: "95px",
               left: "50%",
-              background: "rgba(254, 226, 226, 0.9)",
-              border: "1.5px solid #FCA5A5",
-              borderRadius: "14px",
-              padding: "12px 20px",
+              background: "#1E293B",
+              color: "#FFFFFF",
+              borderRadius: "12px",
+              padding: "10px 16px",
               display: "flex",
               alignItems: "center",
-              gap: "10px",
-              boxShadow: "0px 8px 24px rgba(239, 68, 68, 0.2)",
-              backdropFilter: "blur(8px)",
+              gap: "8px",
+              boxShadow: "0 10px 25px rgba(0,0,0,0.25)",
               zIndex: 999,
-              width: "max-content",
-              maxWidth: "90%",
+              maxWidth: "92%",
+              fontSize: "12px",
+              fontWeight: 600,
             }}
           >
-            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#EF4444" }} />
-            <span style={{ fontSize: "13px", fontWeight: 700, color: "#991B1B" }}>
-              {toastMessage}
-            </span>
+            <CheckCircle2 size={16} color="#22C55E" style={{ flexShrink: 0 }} />
+            <span>{toastMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router";
-import { Home, BarChart2, Cpu, Clock, Settings } from "lucide-react";
+import { Home, BarChart2, Cpu, Zap, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import { hapticLight } from "../services/hapticsService";
 import { useViewport } from "../context/ViewportContext";
@@ -8,7 +8,7 @@ const navItems = [
   { icon: Home, label: "Beranda", path: "/dashboard" },
   { icon: BarChart2, label: "Riwayat", path: "/analytics" },
   { icon: Cpu, label: "Pantauan", path: "/offline" },
-  { icon: Clock, label: "Jadwal", path: "/schedule" },
+  { icon: Zap, label: "Log Valve", path: "/schedule" },
   { icon: Settings, label: "Pengaturan", path: "/settings" },
 ];
 
@@ -45,7 +45,9 @@ export function BottomNav() {
       }}
     >
       {navItems.map(({ icon: Icon, label, path }) => {
-        const isActive = location.pathname === path;
+        const isActive =
+          location.pathname === path ||
+          (path === "/schedule" && location.pathname === "/valve-log");
         return (
           <motion.button
             key={path}

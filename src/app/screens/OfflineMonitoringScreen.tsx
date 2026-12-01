@@ -40,7 +40,20 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { BottomNav } from "../components/BottomNav";
+import { PaginatedLogContainer } from "../components/PaginatedLogContainer";
+import { LogFilterBar } from "../components/LogFilterBar";
 import logoImg from "../../assets/logo.png";
+import {
+  HISTORY_START_DATE,
+  LOG_PAGE_SIZE,
+  fetchReadingLogsPage,
+  getAvailableFirebaseDates,
+  computePageForDateAndHour,
+  formatShortDateId,
+  type LogGranularity,
+  type SortOrder,
+  type FirebaseReadingRow,
+} from "../services/firebaseHistoryService";
 import {
   ArduinoSerialPacket,
   OfflineSensorRecord,
@@ -132,23 +145,17 @@ export function OfflineMonitoringScreen() {
   } | null>(null);
   const [firebaseOnlineStatus, setFirebaseOnlineStatus] = useState<"connected" | "fetching" | "error">("fetching");
   const [activeSensorNode, setActiveSensorNode] = useState<"all" | "sensor_1" | "sensor_2" | "sensor_3" | "sensor_4">("all");
-  const [todayHistoryRecords, setTodayHistoryRecords] = useState<Array<{
-    key: string;
-    time: string;
-    timestamp: string;
-    avgMoisture: number;
-    valveStatus: string;
-    debit: number;
-    s1_moisture: number;
-    s1_temp: number;
-    s1_ph: number;
-    s1_ec: number;
-    s2_moisture: number;
-    s3_moisture: number;
-    s4_moisture: number;
-  }>>([]);
+  const [cloudGranularity, setCloudGranularity] = useState<LogGranularity>("hour");
+  const [cloudDateFilter, setCloudDateFilter] = useState<string>("all");
+  const [cloudSortOrder, setCloudSortOrder] = useState<SortOrder>("asc");
+  const [cloudPage, setCloudPage] = useState<number>(1);
+  const [cloudTotalItems, setCloudTotalItems] = useState<number>(0);
+  const [cloudTotalPages, setCloudTotalPages] = useState<number>(1);
+  const [cloudAvailableDates, setCloudAvailableDates] = useState<string[]>([HISTORY_START_DATE]);
+  const [cloudRows, setCloudRows] = useState<FirebaseReadingRow[]>([]);
   const [isFetchingToday, setIsFetchingToday] = useState<boolean>(false);
   const [onlineMetric, setOnlineMetric] = useState<"moisture" | "temperature" | "ph">("moisture");
+  const [localPage, setLocalPage] = useState<number>(1);
 
   const FIREBASE_BASE_URL = "https://agriculture-esp32-2f547-default-rtdb.asia-southeast1.firebasedatabase.app";
 
@@ -167,71 +174,74 @@ export function OfflineMonitoringScreen() {
     }
   }, []);
 
-  const fetchTodayHistory = useCallback(async () => {
-    setIsFetchingToday(true);
-    try {
-      const todayDate = new Date().toISOString().slice(0, 10);
-      const [resBaseline, resLatest] = await Promise.all([
-        fetch(
-          `${FIREBASE_BASE_URL}/test_kalibrasi/readings/${todayDate}.json?orderBy="%24key"&startAt="%2200-30-00%22"&limitToFirst=15`,
-          { cache: "no-store" }
-        ),
-        fetch(
-          `${FIREBASE_BASE_URL}/test_kalibrasi/readings/${todayDate}.json?orderBy="%24key"&limitToLast=25`,
-          { cache: "no-store" }
-        ),
-      ]);
-
-      const dataBaseline = resBaseline.ok ? await resBaseline.json() : {};
-      const dataLatest = resLatest.ok ? await resLatest.json() : {};
-      const merged = { ...dataBaseline, ...dataLatest };
-
-      const parsedRecords = Object.keys(merged)
-        .sort()
-        .filter((k) => k >= "00-30")
-        .map((k) => {
-          const item = merged[k];
-          const timeFormatted = k.replace(/-/g, ":");
-          return {
-            key: k,
-            time: timeFormatted,
-            timestamp: item.DateTime || `${todayDate} ${timeFormatted}`,
-            avgMoisture: Number(item.AvgMoisture ?? 0),
-            valveStatus: item.ValveStatus || "CLOSED",
-            debit: Number(item.Debit ?? 0),
-            s1_moisture: Number(item.sensor_1?.Moisture ?? 0),
-            s1_temp: Number(item.sensor_1?.Temperature ?? 0),
-            s1_ph: Number(item.sensor_1?.PH ?? 0),
-            s1_ec: Number(item.sensor_1?.Conductivity ?? 0),
-            s2_moisture: Number(item.sensor_2?.Moisture ?? 0),
-            s3_moisture: Number(item.sensor_3?.Moisture ?? 0),
-            s4_moisture: Number(item.sensor_4?.Moisture ?? 0),
-          };
+  const fetchTodayHistory = useCallback(
+    async (forceRefresh = false) => {
+      setIsFetchingToday(true);
+      try {
+        const res = await fetchReadingLogsPage({
+          granularity: cloudGranularity,
+          dateFilter: cloudDateFilter,
+          sortOrder: cloudSortOrder,
+          page: cloudPage,
+          pageSize: LOG_PAGE_SIZE,
+          forceRefresh,
         });
-
-      setTodayHistoryRecords(parsedRecords);
-    } catch (err) {
-      console.warn("Gagal memuat riwayat hari ini:", err);
-    } finally {
-      setIsFetchingToday(false);
-    }
-  }, []);
+        setCloudRows(res.items);
+        setCloudTotalItems(res.totalItems);
+        setCloudTotalPages(res.totalPages);
+        setCloudAvailableDates(res.availableDates);
+        if (res.page !== cloudPage) {
+          setCloudPage(res.page);
+        }
+      } catch (err) {
+        console.warn("Gagal memuat log pembacaan Firebase:", err);
+      } finally {
+        setIsFetchingToday(false);
+      }
+    },
+    [cloudGranularity, cloudDateFilter, cloudSortOrder, cloudPage]
+  );
 
   // Poll data online Firebase saat tab === online
   useEffect(() => {
     if (monitoringTab !== "online") return;
 
     fetchOnlineLatest();
-    fetchTodayHistory();
+    fetchTodayHistory(false);
 
     const interval = setInterval(fetchOnlineLatest, 3000);
-    const historyInterval = setInterval(fetchTodayHistory, 30000);
+    const historyInterval = setInterval(() => fetchTodayHistory(false), 45000);
 
     return () => {
       clearInterval(interval);
       clearInterval(historyInterval);
     };
   }, [monitoringTab, fetchOnlineLatest, fetchTodayHistory]);
+
+  const handleCloudQuickJumpHour = async (hour: number) => {
+    const dates =
+      cloudDateFilter !== "all"
+        ? [cloudDateFilter]
+        : cloudAvailableDates.length > 0
+        ? cloudAvailableDates
+        : await getAvailableFirebaseDates();
+    const targetDate = cloudDateFilter !== "all" ? cloudDateFilter : dates[0] || HISTORY_START_DATE;
+    const targetPage = computePageForDateAndHour({
+      granularity: cloudGranularity,
+      targetDate,
+      targetHour: hour,
+      dates,
+      sortOrder: cloudSortOrder,
+      pageSize: LOG_PAGE_SIZE,
+    });
+    setCloudPage(targetPage);
+    setToastMessage(`Melompat ke ${formatShortDateId(targetDate)} pukul ${String(hour).padStart(2, "0")}:00 WIB (Slide ${targetPage})`);
+  };
+
+  const onlineChartRows = useMemo(() => {
+    const valid = cloudRows.filter((r) => r.hasData);
+    return cloudSortOrder === "desc" ? [...valid].reverse() : valid;
+  }, [cloudRows, cloudSortOrder]);
 
   // Hitung data aktif berdasarkan sensor yang dipilih (all, sensor_1, sensor_2, sensor_3, sensor_4)
   const activeOnlineData = useMemo(() => {
@@ -305,7 +315,7 @@ export function OfflineMonitoringScreen() {
     try {
       await openDatabase();
       const [allRecords, currentStats] = await Promise.all([
-        getOfflineRecords({ limit: 50 }),
+        getOfflineRecords({ limit: 1000 }),
         getSyncStats(),
       ]);
       setRecords(allRecords);
@@ -356,7 +366,7 @@ export function OfflineMonitoringScreen() {
         try {
           await saveSensorRecord(newRecord);
           // Tambahkan ke state lokal UI
-          setRecords((prev) => [newRecord, ...prev.slice(0, 49)]);
+          setRecords((prev) => [newRecord, ...prev.slice(0, 999)]);
           setStats((prev) => ({
             ...prev,
             total: prev.total + 1,
@@ -846,7 +856,7 @@ export function OfflineMonitoringScreen() {
                   onClick={() => {
                     hapticLight();
                     fetchOnlineLatest();
-                    fetchTodayHistory();
+                    fetchTodayHistory(true);
                   }}
                   title="Segarkan Data Realtime"
                   style={{
@@ -1183,7 +1193,7 @@ export function OfflineMonitoringScreen() {
               </div>
             </div>
 
-            {/* Grafik Tren Real-Time Hari Ini (Mulai Jam 00:30) */}
+            {/* Grafik Tren Real-Time Firebase (Mulai 25 Nov 2026 00:00 WIB) */}
             <div
               style={{
                 background: "var(--bg-card)",
@@ -1200,10 +1210,14 @@ export function OfflineMonitoringScreen() {
                 <div>
                   <h4 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", margin: 0, display: "flex", alignItems: "center", gap: "6px" }}>
                     <TrendingUp size={16} color="#10B981" />
-                    Tren Real-Time Hari Ini (Mulai 00:30 WIB)
+                    Grafik Tren Firebase (Slide {cloudPage})
                   </h4>
                   <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "2px 0 0" }}>
-                    Perekaman sensor dari pukul 00:30:37 s/d waktu sekarang
+                    {cloudGranularity === "minute"
+                      ? "Per Menit (maks 20 titik/slide)"
+                      : cloudGranularity === "hour"
+                      ? "Per Jam (mulai 25 Nov 00:00 WIB)"
+                      : "Per Hari (mulai 25 Nov 2026)"}
                   </p>
                 </div>
 
@@ -1262,9 +1276,9 @@ export function OfflineMonitoringScreen() {
 
               {/* Chart Container */}
               <div style={{ height: "200px", width: "100%" }}>
-                {todayHistoryRecords.length > 0 ? (
+                {onlineChartRows.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={todayHistoryRecords}>
+                    <AreaChart data={onlineChartRows}>
                       <defs>
                         <linearGradient id="colorOnline" x1="0" y1="0" x2="0" y2="1">
                           <stop
@@ -1293,7 +1307,7 @@ export function OfflineMonitoringScreen() {
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
                       <XAxis
-                        dataKey="time"
+                        dataKey="timeLabel"
                         tick={{ fontSize: 10, fill: "var(--text-muted)" }}
                         axisLine={false}
                         tickLine={false}
@@ -1320,8 +1334,8 @@ export function OfflineMonitoringScreen() {
                           onlineMetric === "moisture"
                             ? "avgMoisture"
                             : onlineMetric === "temperature"
-                            ? "s1_temp"
-                            : "s1_ph"
+                            ? "temperature"
+                            : "ph"
                         }
                         name={
                           onlineMetric === "moisture"
@@ -1345,13 +1359,13 @@ export function OfflineMonitoringScreen() {
                   </ResponsiveContainer>
                 ) : (
                   <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontSize: "12px" }}>
-                    <RefreshCw size={16} className="spin" style={{ marginRight: "6px" }} /> Memuat data rekaman mulai 00:30...
+                    <RefreshCw size={16} className="spin" style={{ marginRight: "6px" }} /> Memuat data Firebase mulai 25 Nov 2026 00:00 WIB...
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Tabel Riwayat Pembacaan Cloud (Hari Ini mulai 00:30) */}
+            {/* Tabel Log Pembacaan Cloud (Per Menit / Jam / Hari mulai 25 Nov 2026 00:00 WIB, 20 Baris/Slide) */}
             <div
               style={{
                 background: "var(--bg-card)",
@@ -1364,13 +1378,13 @@ export function OfflineMonitoringScreen() {
                 gap: "12px",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                 <div>
                   <h4 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", margin: 0 }}>
-                    Log Pembacaan Cloud (Hari Ini)
+                    Log Pembacaan Cloud (Firebase)
                   </h4>
                   <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                    Data tersimpan di Firebase sejak 00:30 WIB
+                    Diambil dari Firebase mulai 25 Nov 2026 pukul 00:00 WIB
                   </span>
                 </div>
                 <span
@@ -1383,54 +1397,117 @@ export function OfflineMonitoringScreen() {
                     color: "#059669",
                   }}
                 >
-                  {todayHistoryRecords.length} Titik Data
+                  {cloudTotalItems.toLocaleString("id-ID")} Total Data
                 </span>
               </div>
 
-              {/* Tabel */}
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-muted)" }}>
-                      <th style={{ padding: "8px 6px" }}>Waktu</th>
-                      <th style={{ padding: "8px 6px" }}>Zona 1</th>
-                      <th style={{ padding: "8px 6px" }}>Zona 2</th>
-                      <th style={{ padding: "8px 6px" }}>Zona 3</th>
-                      <th style={{ padding: "8px 6px" }}>Zona 4</th>
-                      <th style={{ padding: "8px 6px" }}>Rerata</th>
-                      <th style={{ padding: "8px 6px" }}>Katup</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {todayHistoryRecords.slice(-15).reverse().map((r, idx) => (
-                      <tr key={idx} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-                        <td style={{ padding: "8px 6px", fontFamily: "monospace", color: "var(--text-muted)" }}>
-                          {r.time}
-                        </td>
-                        <td style={{ padding: "8px 6px", fontWeight: 600 }}>{r.s1_moisture}%</td>
-                        <td style={{ padding: "8px 6px" }}>{r.s2_moisture}%</td>
-                        <td style={{ padding: "8px 6px" }}>{r.s3_moisture}%</td>
-                        <td style={{ padding: "8px 6px" }}>{r.s4_moisture}%</td>
-                        <td style={{ padding: "8px 6px", fontWeight: 700, color: "#10B981" }}>{r.avgMoisture}%</td>
-                        <td style={{ padding: "8px 6px" }}>
-                          <span
-                            style={{
-                              fontSize: "9.5px",
-                              fontWeight: 700,
-                              padding: "2px 6px",
-                              borderRadius: "4px",
-                              background: r.valveStatus === "OPEN" ? "rgba(34, 197, 94, 0.15)" : "rgba(100, 116, 139, 0.15)",
-                              color: r.valveStatus === "OPEN" ? "#16A34A" : "#64748B",
-                            }}
-                          >
-                            {r.valveStatus}
-                          </span>
-                        </td>
+              <LogFilterBar<LogGranularity>
+                granularityOptions={[
+                  { id: "minute", label: "Per Menit" },
+                  { id: "hour", label: "Per Jam" },
+                  { id: "day", label: "Per Hari" },
+                ]}
+                activeGranularity={cloudGranularity}
+                onGranularityChange={(g) => {
+                  setCloudGranularity(g);
+                  setCloudPage(1);
+                }}
+                availableDates={cloudAvailableDates}
+                dateFilter={cloudDateFilter}
+                onDateFilterChange={(d) => {
+                  setCloudDateFilter(d);
+                  setCloudPage(1);
+                }}
+                sortOrder={cloudSortOrder}
+                onSortOrderChange={(s) => {
+                  setCloudSortOrder(s);
+                  setCloudPage(1);
+                }}
+                onQuickJumpHour={handleCloudQuickJumpHour}
+                onRefreshLive={() => fetchTodayHistory(true)}
+                isRefreshing={isFetchingToday}
+                accentColor="#10B981"
+              />
+
+              <PaginatedLogContainer
+                page={cloudPage}
+                totalPages={cloudTotalPages}
+                totalItems={cloudTotalItems}
+                pageSize={LOG_PAGE_SIZE}
+                currentCount={cloudRows.length}
+                isLoading={isFetchingToday}
+                onPageChange={setCloudPage}
+                itemLabel="baris"
+                emptyMessage="Belum ada rekaman Firebase pada rentang waktu ini."
+              >
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11.5px", minWidth: "560px" }}>
+                    <thead>
+                      <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-muted)" }}>
+                        <th style={{ padding: "8px 6px" }}>Waktu & Tgl</th>
+                        <th style={{ padding: "8px 6px" }}>Zona 1</th>
+                        <th style={{ padding: "8px 6px" }}>Zona 2</th>
+                        <th style={{ padding: "8px 6px" }}>Zona 3</th>
+                        <th style={{ padding: "8px 6px" }}>Zona 4</th>
+                        <th style={{ padding: "8px 6px" }}>Rerata</th>
+                        <th style={{ padding: "8px 6px" }}>pH / Suhu</th>
+                        <th style={{ padding: "8px 6px" }}>Katup</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {cloudRows.map((r) => (
+                        <tr
+                          key={r.id}
+                          style={{
+                            borderBottom: "1px solid var(--border-subtle)",
+                            background: r.hadValveOpen ? "rgba(16, 185, 129, 0.06)" : "transparent",
+                          }}
+                        >
+                          <td style={{ padding: "8px 6px", whiteSpace: "nowrap" }}>
+                            <div style={{ fontFamily: "monospace", fontWeight: 700, color: "var(--text-heading)" }}>
+                              {r.timeLabel}
+                            </div>
+                            <div style={{ fontSize: "10px", color: "var(--text-muted)" }}>
+                              {r.dateLabel}
+                            </div>
+                          </td>
+                          <td style={{ padding: "8px 6px", fontWeight: 600 }}>{r.hasData ? `${r.s1_moisture}%` : "--"}</td>
+                          <td style={{ padding: "8px 6px" }}>{r.hasData ? `${r.s2_moisture}%` : "--"}</td>
+                          <td style={{ padding: "8px 6px" }}>{r.hasData ? `${r.s3_moisture}%` : "--"}</td>
+                          <td style={{ padding: "8px 6px" }}>{r.hasData ? `${r.s4_moisture}%` : "--"}</td>
+                          <td style={{ padding: "8px 6px", fontWeight: 700, color: r.hasData ? "#10B981" : "var(--text-disabled)" }}>
+                            {r.hasData ? `${r.avgMoisture}%` : "--"}
+                          </td>
+                          <td style={{ padding: "8px 6px", whiteSpace: "nowrap", fontSize: "11px" }}>
+                            {r.hasData ? `${r.ph} / ${r.temperature}°C` : "--"}
+                          </td>
+                          <td style={{ padding: "8px 6px" }}>
+                            {!r.hasData ? (
+                              <span style={{ fontSize: "10px", color: "var(--text-disabled)" }}>--</span>
+                            ) : (
+                              <span
+                                style={{
+                                  fontSize: "9.5px",
+                                  fontWeight: 700,
+                                  padding: "2px 6px",
+                                  borderRadius: "4px",
+                                  background:
+                                    r.valveStatus === "OPEN" || r.hadValveOpen
+                                      ? "rgba(34, 197, 94, 0.15)"
+                                      : "rgba(100, 116, 139, 0.15)",
+                                  color: r.valveStatus === "OPEN" || r.hadValveOpen ? "#16A34A" : "#64748B",
+                                }}
+                              >
+                                {r.valveStatus === "OPEN" ? "OPEN" : r.hadValveOpen ? "ALIRAN" : "CLOSED"}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </PaginatedLogContainer>
             </div>
           </>
         ) : (
@@ -2252,37 +2329,47 @@ export function OfflineMonitoringScreen() {
           </div>
 
           {records.length > 0 ? (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
-                <thead>
-                  <tr style={{ borderBottom: "1px solid var(--border-subtle)", color: "var(--text-muted)" }}>
-                    <th style={{ padding: "8px 6px" }}>Waktu</th>
-                    <th style={{ padding: "8px 6px" }}>Kelembaban</th>
-                    <th style={{ padding: "8px 6px" }}>Suhu</th>
-                    <th style={{ padding: "8px 6px" }}>pH Tanah</th>
-                    <th style={{ padding: "8px 6px" }}>Status Sync</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {records.slice(0, 15).map((r) => {
-                    const timeStr = new Date(r.timestamp).toLocaleTimeString("id-ID", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      second: "2-digit",
-                    });
-                    return (
-                      <tr key={r.id} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-                        <td style={{ padding: "8px 6px", color: "var(--text-muted)", fontSize: "11px" }}>{timeStr}</td>
-                        <td style={{ padding: "8px 6px", fontWeight: 600, color: "var(--text-heading)" }}>{r.moisture.toFixed(1)}%</td>
-                        <td style={{ padding: "8px 6px", color: "var(--text-heading)" }}>{r.temperature.toFixed(1)}°C</td>
-                        <td style={{ padding: "8px 6px", color: "var(--text-heading)", fontWeight: 600 }}>{r.ph.toFixed(2)}</td>
-                        <td style={{ padding: "8px 6px" }}>{renderSyncBadge(r.syncStatus)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <PaginatedLogContainer
+              page={localPage}
+              totalPages={Math.max(1, Math.ceil(records.length / LOG_PAGE_SIZE))}
+              totalItems={records.length}
+              pageSize={LOG_PAGE_SIZE}
+              currentCount={records.slice((localPage - 1) * LOG_PAGE_SIZE, localPage * LOG_PAGE_SIZE).length}
+              onPageChange={setLocalPage}
+              itemLabel="catatan lokal"
+            >
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", textAlign: "left" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border-subtle)", color: "var(--text-muted)" }}>
+                      <th style={{ padding: "8px 6px" }}>Waktu</th>
+                      <th style={{ padding: "8px 6px" }}>Kelembaban</th>
+                      <th style={{ padding: "8px 6px" }}>Suhu</th>
+                      <th style={{ padding: "8px 6px" }}>pH Tanah</th>
+                      <th style={{ padding: "8px 6px" }}>Status Sync</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.slice((localPage - 1) * LOG_PAGE_SIZE, localPage * LOG_PAGE_SIZE).map((r) => {
+                      const timeStr = new Date(r.timestamp).toLocaleTimeString("id-ID", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                      });
+                      return (
+                        <tr key={r.id} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
+                          <td style={{ padding: "8px 6px", color: "var(--text-muted)", fontSize: "11px" }}>{timeStr}</td>
+                          <td style={{ padding: "8px 6px", fontWeight: 600, color: "var(--text-heading)" }}>{r.moisture.toFixed(1)}%</td>
+                          <td style={{ padding: "8px 6px", color: "var(--text-heading)" }}>{r.temperature.toFixed(1)}°C</td>
+                          <td style={{ padding: "8px 6px", color: "var(--text-heading)", fontWeight: 600 }}>{r.ph.toFixed(2)}</td>
+                          <td style={{ padding: "8px 6px" }}>{renderSyncBadge(r.syncStatus)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </PaginatedLogContainer>
           ) : (
             <div style={{ textAlign: "center", padding: "30px 0", color: "var(--text-muted)", fontSize: "12px" }}>
               Hubungkan Arduino Uno untuk mulai menerima dan menyimpan data sensor tanah.
