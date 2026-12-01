@@ -53,6 +53,7 @@ export function DashboardScreen() {
 
   useEffect(() => {
     if (!showEntryCurtain) return;
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     const t = setTimeout(() => setShowEntryCurtain(false), 400);
     return () => clearTimeout(t);
   }, [showEntryCurtain]);
@@ -116,17 +117,18 @@ export function DashboardScreen() {
         fontFamily: "'Inter', sans-serif",
         paddingBottom: "80px",
         position: "relative",
+        overflow: "hidden",
         willChange: "opacity, transform",
       }}
     >
-      {/* Tirai transisi mulus lanjutan dari Login / QR Scan (dihapus dari DOM setelah selesai) */}
+      {/* Tirai transisi mulus lanjutan dari Login / QR Scan (mengikuti frame Mobile/Tablet/Web) */}
       {showEntryCurtain && (
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           style={{
-            position: "fixed",
+            position: "absolute",
             inset: 0,
             background: "linear-gradient(155deg, #064E3B 0%, #065F46 40%, #047857 75%, #10B981 100%)",
             zIndex: 9998,

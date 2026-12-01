@@ -115,7 +115,7 @@ export function LoginScreen() {
         }}
       />
 
-      {/* ── AUTH SUCCESS -> DASHBOARD SMOOTH TRANSITION VEIL ── */}
+      {/* ── AUTH SUCCESS -> DASHBOARD SMOOTH TRANSITION VEIL (Mengikuti Frame Mobile/Tablet/Web) ── */}
       <AnimatePresence>
         {authTransition && (
           <motion.div
@@ -123,56 +123,66 @@ export function LoginScreen() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              position: "fixed",
+              position: "absolute",
               inset: 0,
               background: "linear-gradient(155deg, #064E3B 0%, #065F46 38%, #047857 72%, #10B981 100%)",
               zIndex: 9999,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "16px",
-              padding: "24px",
               willChange: "opacity",
             }}
           >
-            <motion.div
-              initial={{ scale: 0.84, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            <div
               style={{
-                width: "84px",
-                height: "84px",
-                borderRadius: "50%",
-                background: "#FFFFFF",
-                padding: "3px",
-                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(52, 211, 153, 0.35)",
+                position: "sticky",
+                top: 0,
+                height: "100vh",
+                maxHeight: "100%",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "16px",
+                padding: "24px",
+                boxSizing: "border-box",
               }}
             >
-              <img
-                src={logoImg}
-                alt="VIGNA SMART"
-                style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-              />
-            </motion.div>
+              <motion.div
+                initial={{ scale: 0.84, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  width: "84px",
+                  height: "84px",
+                  borderRadius: "50%",
+                  background: "#FFFFFF",
+                  padding: "3px",
+                  boxShadow: "0 12px 32px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(52, 211, 153, 0.35)",
+                }}
+              >
+                <img
+                  src={logoImg}
+                  alt="VIGNA SMART"
+                  style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+                />
+              </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: 0.05 }}
-              style={{ textAlign: "center", color: "#FFFFFF" }}
-            >
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.16)", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: 700, marginBottom: "8px" }}>
-                <CheckCircle2 size={13} color="#6EE7B7" />
-                <span>{authTransition.method === "qrcode" ? "Scan QR Berhasil" : "Login Terverifikasi"}</span>
-              </div>
-              <h2 style={{ fontSize: "20px", fontWeight: 800, margin: "0 0 4px" }}>
-                Selamat datang, {authTransition.name}
-              </h2>
-              <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.8)", margin: 0 }}>
-                Memasuki Dashboard VIGNA SMART...
-              </p>
-            </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: 0.05 }}
+                style={{ textAlign: "center", color: "#FFFFFF" }}
+              >
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.16)", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: 700, marginBottom: "8px" }}>
+                  <CheckCircle2 size={13} color="#6EE7B7" />
+                  <span>{authTransition.method === "qrcode" ? "Scan QR Berhasil" : "Login Terverifikasi"}</span>
+                </div>
+                <h2 style={{ fontSize: "20px", fontWeight: 800, margin: "0 0 4px" }}>
+                  Selamat datang, {authTransition.name}
+                </h2>
+                <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.8)", margin: 0 }}>
+                  Memasuki Dashboard VIGNA SMART...
+                </p>
+              </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
