@@ -17,16 +17,19 @@ export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigState = {
 
 export const STORAGE_KEY_FIREBASE = "iot_firebase_config";
 export const STORAGE_KEY_SIM_ENABLED = "iot_settings_sim_enabled";
-export const STORAGE_KEY_SENSOR_MODE = "iot_sensor_mode";
+export const STORAGE_KEY_SENSOR_MODE = "iot_sensor_mode_v2";
 
 export type SensorMode = "focused" | "full_npk";
 
 export function getSavedSensorMode(): SensorMode {
   try {
     const saved = localStorage.getItem(STORAGE_KEY_SENSOR_MODE);
-    return saved === "full_npk" ? "full_npk" : "focused";
+    if (saved === "focused" || saved === "full_npk") {
+      return saved;
+    }
+    return "full_npk";
   } catch {
-    return "focused";
+    return "full_npk";
   }
 }
 

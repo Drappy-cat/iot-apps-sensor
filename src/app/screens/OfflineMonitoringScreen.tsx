@@ -121,8 +121,8 @@ export function OfflineMonitoringScreen() {
     return (saved as "offline_local" | "auto_sync") || "offline_local";
   });
 
-  // Filter Grafik (Kelembaban, Suhu, pH)
-  const [selectedMetric, setSelectedMetric] = useState<"moisture" | "temperature" | "ph">("moisture");
+  // Filter Grafik (Kelembaban, Suhu, pH, Nitrogen)
+  const [selectedMetric, setSelectedMetric] = useState<"moisture" | "temperature" | "ph" | "n">("moisture");
 
   // Mode Pantauan: "online" (Cloud Firebase RTDB) vs "offline" (USB Serial Modbus)
   const [monitoringTab, setMonitoringTab] = useState<"online" | "offline">(() => {
@@ -1012,7 +1012,7 @@ export function OfflineMonitoringScreen() {
                   Pilih Zona / Titik Sensor
                 </span>
                 <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                  4 Sensor 7-in-1 Aktif
+                  4 Titik Sensor Aktif
                 </span>
               </div>
 
@@ -1051,7 +1051,7 @@ export function OfflineMonitoringScreen() {
               </div>
             </div>
 
-            {/* Kartu Parameter Sensor 7-in-1 */}
+            {/* Kartu Parameter Sensor Tanah (4 Indikator Aktif) */}
             <div
               style={{
                 background: "var(--bg-card)",
@@ -1061,10 +1061,10 @@ export function OfflineMonitoringScreen() {
                 boxShadow: "var(--glow-card)",
                 display: "flex",
                 flexDirection: "column",
-                gap: "14px",
+                gap: "12px",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                   <Sprout size={18} color="#10B981" />
                   <h4 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", margin: 0 }}>
@@ -1072,75 +1072,50 @@ export function OfflineMonitoringScreen() {
                   </h4>
                 </div>
                 <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                  Nilai Realtime
+                  4 Indikator Realtime
                 </span>
               </div>
 
-              {/* 3 Parameter Utama: Kelembaban, Suhu, pH */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
+              {/* 4 Indikator Aktif: Kelembaban, Suhu, pH, Nitrogen */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
                 {/* Kelembaban */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "12px 8px", textAlign: "center", minWidth: 0 }}>
                   <Droplets size={16} color="#3B82F6" style={{ margin: "0 auto 4px" }} />
-                  <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>Kelembaban</div>
-                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 600 }}>Kelembaban</div>
+                  <div style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.Moisture !== undefined ? `${activeOnlineData.Moisture}%` : "--"}
                   </div>
-                  <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>50-80%</div>
+                  <div style={{ fontSize: "10px", color: "#16A34A", fontWeight: 600 }}>Ideal 50-80%</div>
                 </div>
 
                 {/* Suhu */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "12px 8px", textAlign: "center", minWidth: 0 }}>
                   <Thermometer size={16} color="#EF4444" style={{ margin: "0 auto 4px" }} />
-                  <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>Suhu Tanah</div>
-                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 600 }}>Suhu Tanah</div>
+                  <div style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.Temperature !== undefined ? `${activeOnlineData.Temperature}°C` : "--"}
                   </div>
-                  <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>22-30°C</div>
+                  <div style={{ fontSize: "10px", color: "#16A34A", fontWeight: 600 }}>Ideal 22-30°C</div>
                 </div>
 
                 {/* pH */}
-                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "10px 6px", textAlign: "center", minWidth: 0 }}>
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "12px 8px", textAlign: "center", minWidth: 0 }}>
                   <FlaskConical size={16} color="#8B5CF6" style={{ margin: "0 auto 4px" }} />
-                  <div style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>pH Tanah</div>
-                  <div style={{ fontSize: "clamp(14px, 4vw, 16px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 600 }}>pH Tanah</div>
+                  <div style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
                     {activeOnlineData?.PH !== undefined ? activeOnlineData.PH : "--"}
                   </div>
-                  <div style={{ fontSize: "9.5px", color: "#16A34A", fontWeight: 600 }}>6.0-7.5</div>
-                </div>
-              </div>
-
-              {/* Nutrisi NPK & Daya Hantar Listrik EC */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(115px, 1fr))", gap: "6px" }}>
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Nitrogen (N)</div>
-                  <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
-                    {activeOnlineData?.N !== undefined ? `${activeOnlineData.N}` : "--"}
-                  </div>
-                  <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
+                  <div style={{ fontSize: "10px", color: "#16A34A", fontWeight: 600 }}>Ideal 6.0-7.5</div>
                 </div>
 
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Fosfor (P)</div>
-                  <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
-                    {activeOnlineData?.P !== undefined ? `${activeOnlineData.P}` : "--"}
+                {/* Nitrogen (N) */}
+                <div style={{ background: "var(--bg-app)", borderRadius: "12px", padding: "12px 8px", textAlign: "center", minWidth: 0 }}>
+                  <Sprout size={16} color="#7C3AED" style={{ margin: "0 auto 4px" }} />
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 600 }}>Nitrogen (N)</div>
+                  <div style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
+                    {activeOnlineData?.N !== undefined ? `${activeOnlineData.N} mg/kg` : "--"}
                   </div>
-                  <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
-                </div>
-
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>Kalium (K)</div>
-                  <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
-                    {activeOnlineData?.K !== undefined ? `${activeOnlineData.K}` : "--"}
-                  </div>
-                  <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>mg/kg</div>
-                </div>
-
-                <div style={{ background: "var(--bg-app)", borderRadius: "10px", padding: "8px", textAlign: "center", minWidth: 0 }}>
-                  <div style={{ fontSize: "10px", color: "var(--text-muted)", fontWeight: 700 }}>EC Listrik</div>
-                  <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-heading)", margin: "2px 0" }}>
-                    {activeOnlineData?.Conductivity !== undefined ? `${activeOnlineData.Conductivity}` : "--"}
-                  </div>
-                  <div style={{ fontSize: "9px", color: "var(--text-muted)" }}>µS/cm</div>
+                  <div style={{ fontSize: "10px", color: "#16A34A", fontWeight: 600 }}>Target &gt;30 mg/kg</div>
                 </div>
               </div>
             </div>
@@ -1204,6 +1179,10 @@ export function OfflineMonitoringScreen() {
                     <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)" }}>
                       <span>pH:</span>
                       <strong style={{ color: "#8B5CF6" }}>{z.data?.PH !== undefined ? z.data.PH : "--"}</strong>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)" }}>
+                      <span>Nitrogen:</span>
+                      <strong style={{ color: "#7C3AED" }}>{z.data?.N !== undefined ? `${z.data.N} mg/kg` : "--"}</strong>
                     </div>
                   </div>
                 ))}
@@ -1467,7 +1446,7 @@ export function OfflineMonitoringScreen() {
                         <th style={{ padding: "8px 6px" }}>Zona 3</th>
                         <th style={{ padding: "8px 6px" }}>Zona 4</th>
                         <th style={{ padding: "8px 6px" }}>Rerata</th>
-                        <th style={{ padding: "8px 6px" }}>pH / Suhu</th>
+                        <th style={{ padding: "8px 6px" }}>pH / Suhu / N</th>
                         <th style={{ padding: "8px 6px" }}>Katup</th>
                       </tr>
                     </thead>
@@ -1496,7 +1475,7 @@ export function OfflineMonitoringScreen() {
                             {r.hasData ? `${r.avgMoisture}%` : "--"}
                           </td>
                           <td style={{ padding: "8px 6px", whiteSpace: "nowrap", fontSize: "11px" }}>
-                            {r.hasData ? `${r.ph} / ${r.temperature}°C` : "--"}
+                            {r.hasData ? `${r.ph} / ${r.temperature}°C / ${r.n}` : "--"}
                           </td>
                           <td style={{ padding: "8px 6px" }}>
                             {!r.hasData ? (
@@ -1863,7 +1842,7 @@ export function OfflineMonitoringScreen() {
           )}
         </div>
 
-        {/* Realtime 7-in-1 Soil Sensor Card */}
+        {/* Realtime 4-Parameter Soil Sensor Card */}
         <div
           style={{
             background: "var(--bg-card)",
@@ -1877,7 +1856,7 @@ export function OfflineMonitoringScreen() {
             <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
               <Sprout size={18} color="#16A34A" style={{ flexShrink: 0 }} />
               <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-heading)" }}>
-                Nilai Sensor Tanah (3 Parameter Aktif)
+                Nilai Sensor Tanah (4 Indikator Aktif)
               </span>
             </div>
 
@@ -1919,7 +1898,7 @@ export function OfflineMonitoringScreen() {
             </div>
           )}
 
-          {/* Grid 3 Parameter Utama: Kelembaban, Suhu, dan pH */}
+          {/* Grid 4 Parameter Aktif: Kelembaban, Suhu, pH, Nitrogen */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px" }}>
             {/* Kelembaban */}
             <div
@@ -1930,6 +1909,7 @@ export function OfflineMonitoringScreen() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "4px",
+                minWidth: 0,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#3B82F6" }}>
@@ -1951,6 +1931,7 @@ export function OfflineMonitoringScreen() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "4px",
+                minWidth: 0,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#F97316" }}>
@@ -1963,63 +1944,63 @@ export function OfflineMonitoringScreen() {
               <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Rentang ideal: 22 - 30°C</span>
             </div>
 
-            {/* pH Tanah (Full Width) */}
+            {/* pH Tanah */}
             <div
               style={{
-                gridColumn: "1 / -1",
                 background: "var(--bg-hover)",
-                padding: "14px 16px",
+                padding: "14px 12px",
                 borderRadius: "14px",
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                flexDirection: "column",
+                gap: "4px",
+                minWidth: 0,
               }}
             >
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#8B5CF6", marginBottom: "4px" }}>
-                  <FlaskConical size={17} />
-                  <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-muted)" }}>pH Tanah (Keasaman)</span>
-                </div>
-                <div style={{ fontSize: "26px", fontWeight: 800, color: "var(--text-heading)" }}>
-                  {latestData ? latestData.ph.toFixed(2) : "--"}
-                </div>
-                <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
-                  {latestData
-                    ? latestData.ph < 6.0
-                      ? "Masam (Asam)"
-                      : latestData.ph > 7.5
-                      ? "Basa (Alkalin)"
-                      : "Netral (Ideal untuk perakaran)"
-                    : "Rentang netral ideal: 6.0 - 7.5"}
-                </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#8B5CF6" }}>
+                <FlaskConical size={17} />
+                <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-muted)" }}>pH Tanah</span>
               </div>
-
-              {/* Status Badge pH */}
-              <div
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: "10px",
-                  background:
-                    latestData && latestData.ph >= 6.0 && latestData.ph <= 7.5
-                      ? "rgba(34, 197, 94, 0.15)"
-                      : "rgba(139, 92, 246, 0.15)",
-                  color:
-                    latestData && latestData.ph >= 6.0 && latestData.ph <= 7.5
-                      ? "#16A34A"
-                      : "#8B5CF6",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  textAlign: "center",
-                }}
-              >
+              <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-heading)" }}>
+                {latestData ? latestData.ph.toFixed(2) : "--"}
+              </div>
+              <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
                 {latestData
                   ? latestData.ph < 6.0
-                    ? "Perlu Pengapuran"
+                    ? "Masam (Perlu Kapur)"
                     : latestData.ph > 7.5
-                    ? "Tinggi (Basa)"
-                    : "✓ Kondisi Prima"
-                  : "pH, Air & Suhu"}
+                    ? "Basa (Alkalin)"
+                    : "Netral Ideal (6.0 - 7.5)"
+                  : "Rentang ideal: 6.0 - 7.5"}
+              </span>
+            </div>
+
+            {/* Nitrogen (N) */}
+            <div
+              style={{
+                background: "var(--bg-hover)",
+                padding: "14px 12px",
+                borderRadius: "14px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                minWidth: 0,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#7C3AED" }}>
+                <Sprout size={17} />
+                <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-muted)" }}>Nitrogen (N)</span>
               </div>
+              <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-heading)" }}>
+                {latestData ? `${latestData.nitrogen ?? 0}` : "--"}
+                {latestData && <span style={{ fontSize: "12px", fontWeight: 600, marginLeft: "4px", color: "var(--text-muted)" }}>mg/kg</span>}
+              </div>
+              <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
+                {latestData
+                  ? (latestData.nitrogen ?? 0) >= 30
+                    ? "Kadar Cukup (>30)"
+                    : "Rendah (<30 mg/kg)"
+                  : "Target ideal: > 30 mg/kg"}
+              </span>
             </div>
           </div>
 
@@ -2215,14 +2196,14 @@ export function OfflineMonitoringScreen() {
             border: "1px solid var(--border-subtle)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
             <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-heading)" }}>
               Grafik Tren Riwayat
             </span>
 
-            {/* Pemilih Metrik (Kelembaban, Suhu, pH) */}
-            <div style={{ display: "flex", gap: "4px" }}>
-              {(["moisture", "temperature", "ph"] as const).map((m) => (
+            {/* Pemilih Metrik (Kelembaban, Suhu, pH, Nitrogen) */}
+            <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+              {(["moisture", "temperature", "ph", "n"] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => {
@@ -2230,7 +2211,7 @@ export function OfflineMonitoringScreen() {
                     setSelectedMetric(m);
                   }}
                   style={{
-                    padding: "4px 10px",
+                    padding: "4px 9px",
                     borderRadius: "8px",
                     fontSize: "11px",
                     fontWeight: 600,
@@ -2240,7 +2221,7 @@ export function OfflineMonitoringScreen() {
                     color: selectedMetric === m ? "#FFFFFF" : "var(--text-muted)",
                   }}
                 >
-                  {m === "moisture" ? "Kelembaban" : m === "temperature" ? "Suhu" : "pH Tanah"}
+                  {m === "moisture" ? "Kelembaban" : m === "temperature" ? "Suhu" : m === "ph" ? "pH" : "Nitrogen"}
                 </button>
               ))}
             </div>
@@ -2259,7 +2240,9 @@ export function OfflineMonitoringScreen() {
                             ? "#3B82F6"
                             : selectedMetric === "temperature"
                             ? "#F97316"
-                            : "#8B5CF6"
+                            : selectedMetric === "ph"
+                            ? "#8B5CF6"
+                            : "#7C3AED"
                         }
                         stopOpacity={0.4}
                       />
@@ -2270,7 +2253,9 @@ export function OfflineMonitoringScreen() {
                             ? "#3B82F6"
                             : selectedMetric === "temperature"
                             ? "#F97316"
-                            : "#8B5CF6"
+                            : selectedMetric === "ph"
+                            ? "#8B5CF6"
+                            : "#7C3AED"
                         }
                         stopOpacity={0.0}
                       />
@@ -2296,7 +2281,9 @@ export function OfflineMonitoringScreen() {
                         ? "#3B82F6"
                         : selectedMetric === "temperature"
                         ? "#F97316"
-                        : "#8B5CF6"
+                        : selectedMetric === "ph"
+                        ? "#8B5CF6"
+                        : "#7C3AED"
                     }
                     strokeWidth={2.5}
                     fillOpacity={1}
@@ -2366,7 +2353,8 @@ export function OfflineMonitoringScreen() {
                       <th style={{ padding: "8px 6px" }}>Waktu</th>
                       <th style={{ padding: "8px 6px" }}>Kelembaban</th>
                       <th style={{ padding: "8px 6px" }}>Suhu</th>
-                      <th style={{ padding: "8px 6px" }}>pH Tanah</th>
+                      <th style={{ padding: "8px 6px" }}>pH</th>
+                      <th style={{ padding: "8px 6px" }}>Nitrogen</th>
                       <th style={{ padding: "8px 6px" }}>Status Sync</th>
                     </tr>
                   </thead>
@@ -2383,6 +2371,7 @@ export function OfflineMonitoringScreen() {
                           <td style={{ padding: "8px 6px", fontWeight: 600, color: "var(--text-heading)" }}>{r.moisture.toFixed(1)}%</td>
                           <td style={{ padding: "8px 6px", color: "var(--text-heading)" }}>{r.temperature.toFixed(1)}°C</td>
                           <td style={{ padding: "8px 6px", color: "var(--text-heading)", fontWeight: 600 }}>{r.ph.toFixed(2)}</td>
+                          <td style={{ padding: "8px 6px", color: "#7C3AED", fontWeight: 600 }}>{r.nitrogen} mg/kg</td>
                           <td style={{ padding: "8px 6px" }}>{renderSyncBadge(r.syncStatus)}</td>
                         </tr>
                       );

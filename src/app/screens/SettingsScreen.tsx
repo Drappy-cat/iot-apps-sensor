@@ -62,17 +62,14 @@ export function SettingsScreen() {
     return saved !== null ? saved === "true" : true;
   });
 
-  // Sensor display mode: "focused" (2 parameters) vs "full_npk" (7-in-1 parameters)
+  // Sensor display mode: "focused" (2 parameters) vs "full_npk" (4 active parameters: Kelembaban, Suhu, pH, Nitrogen)
   const [sensorMode, setSensorMode] = useState<SensorMode>(getSavedSensorMode);
 
-  // Simulation parameters (Fokus & Lengkap NPK 7-in-1)
+  // Simulation parameters (Kelembaban, pH, Suhu, Nitrogen)
   const [simMoisture, setSimMoisture] = useState(65);
   const [simPH, setSimPH] = useState(6.7);
   const [simTemp, setSimTemp] = useState(26.8);
-  const [simEC, setSimEC] = useState(1350);
   const [simN, setSimN] = useState(48);
-  const [simP, setSimP] = useState(35);
-  const [simK, setSimK] = useState(115);
 
   const handleToggleSensorMode = () => {
     hapticMedium();
@@ -81,7 +78,7 @@ export function SettingsScreen() {
     setSensorMode(next);
     setToastMessage(
       next === "full_npk"
-        ? "Mode Sensor Lengkap (NPK 7-in-1) diaktifkan!"
+        ? "Mode 4 Indikator Tanah (Kelembaban, Suhu, pH, Nitrogen) diaktifkan!"
         : "Mode Sensor Fokus (Kelembaban & pH) diaktifkan!"
     );
   };
@@ -95,14 +92,11 @@ export function SettingsScreen() {
       moisture: simMoisture,
       temperature: simTemp,
       ph: simPH,
-      ec: simEC,
       nitrogen: simN,
-      phosphorus: simP,
-      potassium: simK,
       timestamp: Date.now(),
     };
     localStorage.setItem("iot_sim_base_data", JSON.stringify(dataToSave));
-  }, [simMoisture, simTemp, simPH, simEC, simN, simP, simK]);
+  }, [simMoisture, simTemp, simPH, simN]);
 
   const handleSaveFirebase = () => {
     hapticSuccess();
@@ -406,11 +400,11 @@ export function SettingsScreen() {
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
-                    Mode Sensor NPK 7-in-1 Lengkap
+                    Mode 4 Indikator Tanah Lengkap
                   </p>
                   <p style={{ fontSize: "12px", color: "var(--icon-muted)" }}>
                     {sensorMode === "full_npk"
-                      ? "Menampilkan 7 parameter (Moisture, pH, Suhu, EC, N, P, K)"
+                      ? "Menampilkan 4 indikator aktif (Kelembaban, Suhu, pH, Nitrogen)"
                       : "Mode Fokus aktif (hanya Kelembaban & pH Tanah)"}
                   </p>
                 </div>
@@ -972,71 +966,24 @@ export function SettingsScreen() {
                             />
                           </div>
 
-                          {/* Konduktivitas EC */}
+                          {/* Nitrogen */}
                           <div>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                               <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)" }}>
-                                Konduktivitas EC (µS/cm)
+                                Nitrogen (N) (mg/kg)
                               </span>
-                              <span style={{ background: "#FEF3C7", color: "#D97706", borderRadius: "8px", padding: "2px 8px", fontSize: "12px", fontWeight: 700 }}>
-                                {simEC} µS/cm
+                              <span style={{ background: "#F3E8FF", color: "#7C3AED", borderRadius: "8px", padding: "2px 8px", fontSize: "12px", fontWeight: 700 }}>
+                                {simN} mg/kg
                               </span>
                             </div>
                             <input
                               type="range"
-                              min={200}
-                              max={2800}
-                              step={50}
-                              value={simEC}
-                              onChange={(e) => setSimEC(Number(e.target.value))}
-                              style={{ width: "100%", accentColor: "#D97706", height: "6px", cursor: "pointer" }}
+                              min={5}
+                              max={150}
+                              value={simN}
+                              onChange={(e) => setSimN(Number(e.target.value))}
+                              style={{ width: "100%", accentColor: "#7C3AED", height: "6px", cursor: "pointer" }}
                             />
-                          </div>
-
-                          {/* Nitrogen, Fosfor, Kalium */}
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                                <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--text-primary)" }}>N</span>
-                                <span style={{ fontSize: "11px", fontWeight: 700, color: "#7C3AED" }}>{simN}</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={5}
-                                max={150}
-                                value={simN}
-                                onChange={(e) => setSimN(Number(e.target.value))}
-                                style={{ width: "100%", accentColor: "#7C3AED", cursor: "pointer" }}
-                              />
-                            </div>
-                            <div>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                                <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--text-primary)" }}>P</span>
-                                <span style={{ fontSize: "11px", fontWeight: 700, color: "#DB2777" }}>{simP}</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={5}
-                                max={120}
-                                value={simP}
-                                onChange={(e) => setSimP(Number(e.target.value))}
-                                style={{ width: "100%", accentColor: "#DB2777", cursor: "pointer" }}
-                              />
-                            </div>
-                            <div>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                                <span style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--text-primary)" }}>K</span>
-                                <span style={{ fontSize: "11px", fontWeight: 700, color: "#15803D" }}>{simK}</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={10}
-                                max={250}
-                                value={simK}
-                                onChange={(e) => setSimK(Number(e.target.value))}
-                                style={{ width: "100%", accentColor: "#15803D", cursor: "pointer" }}
-                              />
-                            </div>
                           </div>
                         </>
                       )}
@@ -1046,27 +993,28 @@ export function SettingsScreen() {
                         style={{
                           background: "var(--bg-app)",
                           borderRadius: "12px",
-                          padding: "12px 14px",
+                          padding: "12px 10px",
                           border: "1px dashed var(--border-strong)",
-                          display: "flex",
-                          justifyContent: "space-around",
+                          display: "grid",
+                          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                          gap: "6px",
                         }}
                       >
-                        <div style={{ textAlign: "center" }}>
+                        <div style={{ textAlign: "center", minWidth: 0 }}>
                           <p style={{ fontSize: "10px", color: "var(--icon-muted)", marginBottom: "2px" }}>Kelembaban</p>
-                          <p style={{ fontSize: "16px", fontWeight: 800, color: "#3B82F6" }}>{simMoisture}%</p>
+                          <p style={{ fontSize: "14px", fontWeight: 800, color: "#3B82F6" }}>{simMoisture}%</p>
                         </div>
-                        <div style={{ width: "1px", background: "var(--border-subtle)" }} />
-                        <div style={{ textAlign: "center" }}>
+                        <div style={{ textAlign: "center", minWidth: 0 }}>
+                          <p style={{ fontSize: "10px", color: "var(--icon-muted)", marginBottom: "2px" }}>Suhu</p>
+                          <p style={{ fontSize: "14px", fontWeight: 800, color: "#0284C7" }}>{simTemp}°C</p>
+                        </div>
+                        <div style={{ textAlign: "center", minWidth: 0 }}>
                           <p style={{ fontSize: "10px", color: "var(--icon-muted)", marginBottom: "2px" }}>pH</p>
-                          <p style={{ fontSize: "16px", fontWeight: 800, color: "#059669" }}>{simPH}</p>
+                          <p style={{ fontSize: "14px", fontWeight: 800, color: "#059669" }}>{simPH}</p>
                         </div>
-                        <div style={{ width: "1px", background: "var(--border-subtle)" }} />
-                        <div style={{ textAlign: "center" }}>
-                          <p style={{ fontSize: "10px", color: "var(--icon-muted)", marginBottom: "2px" }}>Irigasi</p>
-                          <p style={{ fontSize: "13px", fontWeight: 800, color: simMoisture < 60 ? "#22C55E" : "var(--text-muted)" }}>
-                            {simMoisture < 60 ? "ON" : "OFF"}
-                          </p>
+                        <div style={{ textAlign: "center", minWidth: 0 }}>
+                          <p style={{ fontSize: "10px", color: "var(--icon-muted)", marginBottom: "2px" }}>Nitrogen</p>
+                          <p style={{ fontSize: "14px", fontWeight: 800, color: "#7C3AED" }}>{simN}</p>
                         </div>
                       </div>
 
@@ -1101,11 +1049,11 @@ export function SettingsScreen() {
                                 slaveId: 4,
                                 moisture: simMoisture,
                                 temperature: simTemp,
-                                ec: simEC,
+                                ec: 0,
                                 ph: simPH,
                                 nitrogen: simN,
-                                phosphorus: simP,
-                                potassium: simK,
+                                phosphorus: 0,
+                                potassium: 0,
                                 status: "OK" as const,
                                 syncStatus: "local" as const,
                                 syncedAt: null,

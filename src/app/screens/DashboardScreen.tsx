@@ -633,7 +633,7 @@ export function DashboardScreen() {
           </div>
         </div>
 
-        {/* Sensor Parameters Grid - Mode Fokus (2 Parameter) vs Mode Lengkap (NPK 7-in-1) */}
+        {/* Sensor Parameters Grid - Mode Fokus (2 Parameter) vs Mode 4 Indikator (Kelembaban, Suhu, pH, Nitrogen) */}
         <div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", flexWrap: "wrap", gap: "6px" }}>
             <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>
@@ -685,7 +685,7 @@ export function DashboardScreen() {
                   boxShadow: sensorMode === "full_npk" ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
                 }}
               >
-                NPK 7-in-1
+                4 Indikator
               </button>
             </div>
           </div>
@@ -853,56 +853,6 @@ export function DashboardScreen() {
                   </div>
                 </div>
 
-                {/* Konduktivitas EC */}
-                <div
-                  style={{
-                    background: "var(--bg-card)",
-                    borderRadius: "18px",
-                    padding: "16px",
-                    boxShadow: "var(--glow-card)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                    border: "1px solid var(--border-card)",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-secondary)" }}>
-                      Konduktivitas EC
-                    </span>
-                    <div style={{ background: "#FEF3C7", borderRadius: "10px", padding: "6px", color: "#D97706" }}>
-                      <Zap size={16} />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                    <span style={{ fontSize: "26px", fontWeight: 800, color: "var(--text-primary)" }}>
-                      {sensorData.ec ?? 1350}
-                    </span>
-                    <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--icon-muted)" }}>µS/cm</span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "2px" }}>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        padding: "2px 8px",
-                        borderRadius: "6px",
-                        background:
-                          (sensorData.ec ?? 1350) >= 700 && (sensorData.ec ?? 1350) <= 2000
-                            ? "rgba(34, 197, 94, 0.15)"
-                            : "rgba(249, 115, 22, 0.15)",
-                        color:
-                          (sensorData.ec ?? 1350) >= 700 && (sensorData.ec ?? 1350) <= 2000
-                            ? "#16A34A"
-                            : "#EA580C",
-                      }}
-                    >
-                      {(sensorData.ec ?? 1350) >= 700 && (sensorData.ec ?? 1350) <= 2000 ? "Optimal" : "Perhatian"}
-                    </span>
-                    <span style={{ fontSize: "10.5px", color: "var(--icon-muted)" }}>800-2000</span>
-                  </div>
-                </div>
-
                 {/* Nitrogen (N) */}
                 <div
                   style={{
@@ -944,103 +894,6 @@ export function DashboardScreen() {
                       {(sensorData.nitrogen ?? 48) >= 30 ? "Cukup" : "Rendah"}
                     </span>
                     <span style={{ fontSize: "10.5px", color: "var(--icon-muted)" }}>&gt;30 mg/kg</span>
-                  </div>
-                </div>
-
-                {/* Fosfor (P) */}
-                <div
-                  style={{
-                    background: "var(--bg-card)",
-                    borderRadius: "18px",
-                    padding: "16px",
-                    boxShadow: "var(--glow-card)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                    border: "1px solid var(--border-card)",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-secondary)" }}>
-                      Fosfor (P)
-                    </span>
-                    <div style={{ background: "#FCE7F3", borderRadius: "10px", padding: "6px", color: "#DB2777" }}>
-                      <Sparkles size={16} />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                    <span style={{ fontSize: "26px", fontWeight: 800, color: "var(--text-primary)" }}>
-                      {sensorData.phosphorus ?? 35}
-                    </span>
-                    <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--icon-muted)" }}>mg/kg</span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "2px" }}>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        padding: "2px 8px",
-                        borderRadius: "6px",
-                        background: (sensorData.phosphorus ?? 35) >= 20 ? "rgba(34, 197, 94, 0.15)" : "rgba(249, 115, 22, 0.15)",
-                        color: (sensorData.phosphorus ?? 35) >= 20 ? "#16A34A" : "#EA580C",
-                      }}
-                    >
-                      {(sensorData.phosphorus ?? 35) >= 20 ? "Cukup" : "Rendah"}
-                    </span>
-                    <span style={{ fontSize: "10.5px", color: "var(--icon-muted)" }}>&gt;20 mg/kg</span>
-                  </div>
-                </div>
-
-                {/* Kalium (K) - Full width span */}
-                <div
-                  style={{
-                    gridColumn: "1 / -1",
-                    background: "var(--bg-card)",
-                    borderRadius: "18px",
-                    padding: "14px 16px",
-                    boxShadow: "var(--glow-card)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: "10px",
-                    border: "1px solid var(--border-card)",
-                    minWidth: 0,
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: "1 1 180px" }}>
-                    <div style={{ background: "#DCFCE7", borderRadius: "10px", padding: "8px", color: "#15803D", flexShrink: 0 }}>
-                      <Layers size={18} />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <span style={{ fontSize: "12.5px", fontWeight: 600, color: "var(--text-secondary)", display: "block" }}>
-                        Kalium (K) — Pembentukan Buah & Daya Tahan
-                      </span>
-                      <div style={{ display: "flex", alignItems: "baseline", gap: "4px", marginTop: "2px" }}>
-                        <span style={{ fontSize: "24px", fontWeight: 800, color: "var(--text-primary)" }}>
-                          {sensorData.potassium ?? 115}
-                        </span>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--icon-muted)" }}>mg/kg</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        padding: "3px 10px",
-                        borderRadius: "6px",
-                        background: (sensorData.potassium ?? 115) >= 70 ? "rgba(34, 197, 94, 0.15)" : "rgba(249, 115, 22, 0.15)",
-                        color: (sensorData.potassium ?? 115) >= 70 ? "#16A34A" : "#EA580C",
-                        display: "inline-block",
-                      }}
-                    >
-                      {(sensorData.potassium ?? 115) >= 70 ? "Cukup (Optimal)" : "Rendah"}
-                    </span>
-                    <span style={{ fontSize: "10.5px", color: "var(--icon-muted)", display: "block", marginTop: "4px" }}>
-                      Target &gt; 70 mg/kg
-                    </span>
                   </div>
                 </div>
               </>

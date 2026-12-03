@@ -162,7 +162,7 @@ const DEV_ROUTES: DevRouteItem[] = [
     icon: Usb,
     color: "#10B981",
     badge: "Firebase + Serial",
-    description: "Pantauan sensor tanah 7-in-1 real-time: Mode Online via Firebase RTDB (mulai 25 Nov 2026 00:00 WIB, filter Per Menit/Jam/Hari, 20 baris/slide) & Mode Offline via USB Modbus Serial.",
+    description: "Pantauan 4 indikator tanah (Kelembaban, Suhu, pH, Nitrogen) & Waterflow real-time: Mode Online Firebase RTDB (mulai 25 Nov 2026 00:00 WIB) & Mode Offline USB Modbus.",
     testChecklist: [
       "Koneksi Web Serial API (Chrome/Edge)",
       "Pembacaan data realtime dari Arduino Uno R3",

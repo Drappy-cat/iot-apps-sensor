@@ -310,13 +310,13 @@ export function AnalyticsScreen() {
     hapticSuccess();
     const activeUser = getActiveUser();
     const operatorName = activeUser.namaLengkap || "Operator Lapangan";
-    let csvContent = "Waktu,Kelembaban (%),Kategori Kelembaban,pH Tanah,Kategori pH,Suhu (C),EC (uS/cm),Status Evaluasi,Katup,Operator\n";
+    let csvContent = "Waktu,Kelembaban (%),Kategori Kelembaban,pH Tanah,Kategori pH,Suhu (C),Nitrogen (mg/kg),Debit Air (+mL),Status Evaluasi,Katup,Operator\n";
     activeSlidePoints.forEach((row) => {
       const mStat = getMoistureStatus(row.moisture);
       const pStat = getPhStatus(row.ph);
       const evalStat = getCombinedSoilStatus(row.moisture, row.ph).replace(/,/g, " &");
       const valveStr = row.valveStatus === "OPEN" ? "OPEN" : row.hadValveOpen ? "ALIRAN" : "CLOSED";
-      csvContent += `"${row.time}",${row.moisture},${mStat},${row.ph},${pStat},${row.suhu ?? "-"},${row.ec ?? "-"},${evalStat},${valveStr},"${operatorName}"\n`;
+      csvContent += `"${row.time}",${row.moisture},${mStat},${row.ph},${pStat},${row.suhu ?? "-"},${row.n ?? "-"},${row.debitDeltaMl ?? 0},${evalStat},${valveStr},"${operatorName}"\n`;
     });
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -918,7 +918,7 @@ export function AnalyticsScreen() {
                         <p style={{ fontSize: "12px", color: "var(--text-secondary)", margin: 0, lineHeight: 1.45 }}>
                           Kelembaban <strong>{log.moisture}%</strong> • pH <strong>{log.ph}</strong>
                           {log.suhu !== undefined ? ` • Suhu ${log.suhu}°C` : ""}
-                          {log.ec !== undefined ? ` • EC ${log.ec} µS/cm` : ""}
+                          {log.n !== undefined ? ` • N ${log.n} mg/kg` : ""}
                           {log.debitDeltaMl && log.debitDeltaMl > 0 ? ` • Air +${log.debitDeltaMl} mL` : ""}
                         </p>
                       </div>

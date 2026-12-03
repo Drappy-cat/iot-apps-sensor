@@ -62,13 +62,11 @@ export function getCombinedSoilStatus(moisture: number, ph: number): string {
   return issues.length > 0 ? issues.join(", ") : "Optimal";
 }
 
-function getNPKStatus(moisture: number, ph: number, n?: number, p?: number, k?: number): string {
+function getSoil4Status(moisture: number, ph: number, n?: number): string {
   const issues: string[] = [];
   const baseStatus = getCombinedSoilStatus(moisture, ph);
   if (baseStatus !== "Optimal") issues.push(baseStatus);
   if (n !== undefined && n < 30) issues.push("N Rendah");
-  if (p !== undefined && p < 20) issues.push("P Rendah");
-  if (k !== undefined && k < 70) issues.push("K Rendah");
   return issues.length > 0 ? issues.join(", ") : "Optimal";
 }
 
@@ -100,14 +98,9 @@ export function generateNPKSoilPDFReport(
   const contentWidth = pageWidth - margin * 2;
   let y = 16;
 
-  // Detect whether dataset includes extended 7-in-1 parameters or focused Moisture + pH
-  const hasExtendedNPK = data.some(
-    (d) =>
-      d.suhu !== undefined ||
-      d.ec !== undefined ||
-      d.n !== undefined ||
-      d.p !== undefined ||
-      d.k !== undefined
+  // Detect whether dataset includes all 4 active soil parameters or focused Moisture + pH
+  const hasExtendedSoil = data.some(
+    (d) => d.suhu !== undefined || d.n !== undefined
   );
 
   // ─── PAGE HEADER: Blue Banner ────────────────────────────────────
@@ -123,8 +116,8 @@ export function generateNPKSoilPDFReport(
   doc.setTextColor(...COLORS.white);
   doc.text("LAPORAN MONITORING & KONTROL", margin, 16);
   doc.text(
-    hasExtendedNPK
-      ? "KESUBURAN TANAH (NPK 7-IN-1)"
+    hasExtendedSoil
+      ? "KESUBURAN TANAH (4 INDIKATOR AKTIF)"
       : "KELEMBABAN & pH TANAH (SMART AGRICULTURE)",
     margin,
     24
@@ -187,10 +180,10 @@ export function generateNPKSoilPDFReport(
   const moistStatus = getMoistureStatus(avgMoistNum);
   const phStatus = getPhStatus(avgPhNum);
 
-  const kpiItems = hasExtendedNPK
+  const kpiItems = hasExtendedSoil
     ? (() => {
         const temps = data.map((d) => d.suhu ?? 26.5);
-        const ecs = data.map((d) => d.ec ?? 1250);
+        const ns = data.map((d) => d.n ?? 45);
         return [
           {
             label: "Kelembaban Tanah",
@@ -211,9 +204,9 @@ export function generateNPKSoilPDFReport(
             color: COLORS.success,
           },
           {
-            label: "EC (uS/cm)",
-            value: avg(ecs, 0),
-            sub: `Min ${minVal(ecs, 0)} | Max ${maxVal(ecs, 0)}`,
+            label: "Nitrogen (N)",
+            value: `${avg(ns, 0)} mg/kg`,
+            sub: `Min ${minVal(ns, 0)} | Max ${maxVal(ns, 0)}`,
             color: COLORS.teal,
           },
         ];
@@ -275,48 +268,6 @@ export function generateNPKSoilPDFReport(
 
   y += 34;
 
-  // Render NPK Secondary Summary Row ONLY if dataset actually contains NPK values
-  if (hasExtendedNPK) {
-    const ns = data.map((d) => d.n ?? 45);
-    const ps = data.map((d) => d.p ?? 30);
-    const ks = data.map((d) => d.k ?? 120);
-
-    const npkItems = [
-      { label: "Nitrogen (N)", value: `${avg(ns, 0)} mg/kg`, status: Number(avg(ns, 0)) >= 30 ? "Optimal" : "Rendah" },
-      { label: "Fosfor (P)", value: `${avg(ps, 0)} mg/kg`, status: Number(avg(ps, 0)) >= 20 ? "Optimal" : "Rendah" },
-      { label: "Kalium (K)", value: `${avg(ks, 0)} mg/kg`, status: Number(avg(ks, 0)) >= 70 ? "Optimal" : "Rendah" },
-    ];
-
-    const npkCardW = (contentWidth - 6) / 3;
-    npkItems.forEach((item, i) => {
-      const cardX = margin + i * (npkCardW + 3);
-
-      doc.setFillColor(...COLORS.bgLight);
-      doc.setDrawColor(...COLORS.tableBorder);
-      doc.roundedRect(cardX, y, npkCardW, 18, 2, 2, "FD");
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7);
-      doc.setTextColor(...COLORS.muted);
-      doc.text(item.label, cardX + 4, y + 7);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
-      doc.setTextColor(...COLORS.dark);
-      doc.text(item.value, cardX + 4, y + 13);
-
-      const isOptimal = item.status === "Optimal";
-      doc.setFillColor(...(isOptimal ? COLORS.success : COLORS.warning));
-      doc.roundedRect(cardX + npkCardW - 22, y + 5, 18, 8, 2, 2, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(5.5);
-      doc.setTextColor(...COLORS.white);
-      doc.text(item.status, cardX + npkCardW - 13, y + 10.5, { align: "center" });
-    });
-
-    y += 25;
-  }
-
   // ─── SECTION 2: DATA TABLE ──────────────────────────────────────
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11.5);
@@ -324,22 +275,20 @@ export function generateNPKSoilPDFReport(
   doc.text("2. Tabel Riwayat Pembacaan Sensor", margin, y);
   y += 5;
 
-  const tableHead = hasExtendedNPK
-    ? [["No", "Waktu", "Kelembaban (%)", "Suhu (C)", "pH", "EC (uS/cm)", "N", "P", "K", "Status Evaluasi"]]
+  const tableHead = hasExtendedSoil
+    ? [["No", "Waktu", "Kelembaban (%)", "Suhu (C)", "pH", "Nitrogen (mg/kg)", "Debit (+mL)", "Status Evaluasi"]]
     : [["No", "Waktu Pembacaan", "Kelembaban (%)", "Kategori Kelembaban", "pH Tanah", "Kategori pH", "Status Evaluasi"]];
 
-  const tableBody = hasExtendedNPK
+  const tableBody = hasExtendedSoil
     ? data.map((row, idx) => [
         String(idx + 1),
         row.time,
         `${row.moisture.toFixed(1)}%`,
         row.suhu !== undefined ? `${row.suhu.toFixed(1)}` : "-",
         row.ph.toFixed(2),
-        row.ec !== undefined ? String(row.ec) : "-",
         row.n !== undefined ? String(row.n) : "-",
-        row.p !== undefined ? String(row.p) : "-",
-        row.k !== undefined ? String(row.k) : "-",
-        getNPKStatus(row.moisture, row.ph, row.n, row.p, row.k),
+        row.debitDeltaMl && row.debitDeltaMl > 0 ? `+${row.debitDeltaMl}` : "0",
+        getSoil4Status(row.moisture, row.ph, row.n),
       ])
     : data.map((row, idx) => [
         String(idx + 1),
@@ -351,7 +300,7 @@ export function generateNPKSoilPDFReport(
         getCombinedSoilStatus(row.moisture, row.ph),
       ]);
 
-  const statusColIndex = hasExtendedNPK ? 9 : 6;
+  const statusColIndex = hasExtendedSoil ? 7 : 6;
 
   autoTable(doc, {
     startY: y,
@@ -376,11 +325,11 @@ export function generateNPKSoilPDFReport(
     alternateRowStyles: {
       fillColor: [241, 245, 249],
     },
-    columnStyles: hasExtendedNPK
+    columnStyles: hasExtendedSoil
       ? {
           0: { cellWidth: 10 },
-          1: { cellWidth: 20 },
-          9: { cellWidth: 26, fontSize: 6.5 },
+          1: { cellWidth: 26 },
+          7: { cellWidth: 28, fontSize: 6.8 },
         }
       : {
           0: { cellWidth: 12 },
@@ -450,30 +399,18 @@ export function generateNPKSoilPDFReport(
     );
   }
 
-  if (hasExtendedNPK) {
+  if (hasExtendedSoil) {
     const ns = data.map((d) => d.n).filter((v): v is number => v !== undefined);
-    const ps = data.map((d) => d.p).filter((v): v is number => v !== undefined);
-    const ks = data.map((d) => d.k).filter((v): v is number => v !== undefined);
-    const ecs = data.map((d) => d.ec).filter((v): v is number => v !== undefined);
+    const temps = data.map((d) => d.suhu).filter((v): v is number => v !== undefined);
 
     if (ns.length > 0 && Number(avg(ns, 0)) < 30) {
       recommendations.push(
         `Kadar Nitrogen rata-rata rendah (${avg(ns, 0)} mg/kg). Disarankan penambahan pupuk sumber N (Urea/ZA) terukur.`
       );
     }
-    if (ps.length > 0 && Number(avg(ps, 0)) < 20) {
+    if (temps.length > 0 && Number(avg(temps, 1)) > 34) {
       recommendations.push(
-        `Kadar Fosfor rata-rata rendah (${avg(ps, 0)} mg/kg). Disarankan aplikasi pupuk SP-36 atau TSP.`
-      );
-    }
-    if (ks.length > 0 && Number(avg(ks, 0)) < 70) {
-      recommendations.push(
-        `Kadar Kalium rata-rata rendah (${avg(ks, 0)} mg/kg). Disarankan aplikasi pupuk KCl.`
-      );
-    }
-    if (ecs.length > 0 && Number(avg(ecs, 0)) > 2000) {
-      recommendations.push(
-        `Konduktivitas listrik (EC) tinggi (${avg(ecs, 0)} uS/cm). Lakukan pembilasan air bersih (leaching) untuk menurunkan salinitas.`
+        `Suhu tanah rata-rata tinggi (${avg(temps, 1)} C). Pertimbangkan penyesuaian irigasi atau mulsa pelindung.`
       );
     }
   }
