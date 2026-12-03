@@ -39,7 +39,6 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { BottomNav } from "../components/BottomNav";
 import { PaginatedLogContainer } from "../components/PaginatedLogContainer";
 import { LogFilterBar } from "../components/LogFilterBar";
 import logoImg from "../../assets/logo.png";
@@ -2423,9 +2422,6 @@ export function OfflineMonitoringScreen() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Navigasi Bawah */}
-      <BottomNav />
     </div>
   );
 }

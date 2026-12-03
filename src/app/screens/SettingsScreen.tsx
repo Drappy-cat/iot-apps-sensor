@@ -17,7 +17,6 @@ import {
   Usb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { BottomNav } from "../components/BottomNav";
 import logoImg from "../../assets/logo.png";
 import PuteraPic from "../../Picture/FotoProfile/Putera.png";
 import RizmaPic from "../../Picture/FotoProfile/Rizmaindra.png";
@@ -1322,8 +1321,6 @@ export function SettingsScreen() {
           )}
         </AnimatePresence>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

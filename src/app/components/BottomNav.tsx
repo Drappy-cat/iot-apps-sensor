@@ -1,8 +1,11 @@
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router";
 import { Home, BarChart2, Cpu, Zap, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import { hapticLight } from "../services/hapticsService";
 import { useViewportMetrics } from "../hooks/useViewportMetrics";
+import { prefetchRoute } from "../utils/routePrefetch";
 
 const navItems = [
   { icon: Home, label: "Beranda", path: "/dashboard" },
@@ -16,18 +19,28 @@ export function BottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isWeb, isSimulatorBezel, isCompactNav } = useViewportMetrics();
+  const [slotEl, setSlotEl] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (isSimulatorBezel) {
+      setSlotEl(document.getElementById("allium-bottom-nav-slot"));
+    } else {
+      setSlotEl(null);
+    }
+  }, [isSimulatorBezel]);
 
   const useFloatingDock = isWeb && !isCompactNav;
+  const inBezelPortal = Boolean(isSimulatorBezel && slotEl);
 
-  return (
+  const navContent = (
     <div
       style={{
-        position: "fixed",
-        bottom: useFloatingDock ? "16px" : 0,
-        left: useFloatingDock ? "50%" : 0,
-        transform: useFloatingDock ? "translateX(-50%)" : "none",
-        width: useFloatingDock ? "calc(100% - 32px)" : "100%",
-        maxWidth: useFloatingDock ? "640px" : "100%",
+        position: inBezelPortal ? "relative" : "fixed",
+        bottom: inBezelPortal ? "auto" : useFloatingDock ? "16px" : 0,
+        left: inBezelPortal ? "auto" : useFloatingDock ? "50%" : 0,
+        transform: inBezelPortal ? "none" : useFloatingDock ? "translateX(-50%)" : "none",
+        width: inBezelPortal ? "100%" : useFloatingDock ? "calc(100% - 32px)" : "100%",
+        maxWidth: inBezelPortal ? "100%" : useFloatingDock ? "640px" : "100%",
         background: "var(--bg-card)",
         border: useFloatingDock ? "1px solid var(--border-subtle)" : "none",
         borderTop: useFloatingDock ? "1px solid var(--border-subtle)" : "1px solid var(--bg-hover)",
@@ -46,6 +59,7 @@ export function BottomNav() {
         backdropFilter: "blur(12px)",
         transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         boxSizing: "border-box",
+        pointerEvents: "auto",
       }}
     >
       {navItems.map(({ icon: Icon, label, path }) => {
@@ -56,6 +70,8 @@ export function BottomNav() {
           <motion.button
             key={path}
             whileTap={{ scale: 0.85 }}
+            onMouseEnter={() => prefetchRoute(path)}
+            onPointerDown={() => prefetchRoute(path)}
             onClick={() => { hapticLight(); navigate(path); }}
             style={{
               display: "flex",
@@ -111,4 +127,10 @@ export function BottomNav() {
       })}
     </div>
   );
+
+  if (inBezelPortal && slotEl) {
+    return createPortal(navContent, slotEl);
+  }
+
+  return navContent;
 }

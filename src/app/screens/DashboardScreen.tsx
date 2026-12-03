@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import logoImg from "../../assets/logo.png";
-import { BottomNav } from "../components/BottomNav";
 import { getActiveUser } from "../utils/authHelper";
 import { useSensorData } from "../hooks/useSensorData";
 import { hapticMedium, hapticSuccess, hapticWarning } from "../services/hapticsService";
@@ -107,10 +106,7 @@ export function DashboardScreen() {
   }).format(new Date());
 
   return (
-    <motion.div
-      initial={fromAuthTransition ? { opacity: 0, y: 12 } : { opacity: 0.96 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+    <div
       style={{
         minHeight: "var(--app-min-h, 100dvh)",
         background: "var(--bg-app)",
@@ -118,7 +114,6 @@ export function DashboardScreen() {
         paddingBottom: "calc(88px + env(safe-area-inset-bottom, 0px))",
         position: "relative",
         overflowX: "clip",
-        willChange: "opacity, transform",
       }}
     >
       {/* Tirai transisi mulus lanjutan dari Login / QR Scan (mengikuti frame Mobile/Tablet/Web) */}
@@ -1102,8 +1097,6 @@ export function DashboardScreen() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <BottomNav />
-    </motion.div>
+    </div>
   );
 }

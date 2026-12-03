@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import logoImg from "../../assets/logo.png";
-import { BottomNav } from "../components/BottomNav";
 import { PaginatedLogContainer } from "../components/PaginatedLogContainer";
 import { LogFilterBar } from "../components/LogFilterBar";
 import {
@@ -752,8 +751,6 @@ export function ScheduleScreen() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <BottomNav />
     </div>
   );
 }

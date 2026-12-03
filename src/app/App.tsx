@@ -125,19 +125,33 @@ function AppContent() {
         } as React.CSSProperties}
       >
         {isSimulatorBezel ? (
-          <div
-            id="vigna-app-scroll-container"
-            className="vigna-sim-scroll"
-            style={{
-              width: "100%",
-              height: "100%",
-              overflowY: "auto",
-              overflowX: "hidden",
-              position: "relative",
-            }}
-          >
-            <RouterProvider router={router} />
-          </div>
+          <>
+            <div
+              id="vigna-app-scroll-container"
+              className="vigna-sim-scroll"
+              style={{
+                width: "100%",
+                height: "100%",
+                overflowY: "auto",
+                overflowX: "hidden",
+                position: "relative",
+              }}
+            >
+              <RouterProvider router={router} />
+            </div>
+            {/* Slot BottomNav permanen di luar container scroll agar selalu stay di bawah frame */}
+            <div
+              id="allium-bottom-nav-slot"
+              style={{
+                position: "absolute",
+                bottom: 0,
+                left: 0,
+                right: 0,
+                zIndex: 100,
+                pointerEvents: "none",
+              }}
+            />
+          </>
         ) : (
           <RouterProvider router={router} />
         )}

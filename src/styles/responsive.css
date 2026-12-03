@@ -74,3 +74,47 @@ body {
     display: none !important;
   }
 }
+
+/* Smooth lightweight GPU page enter transition (compositor-only, zero lingering layer) */
+@keyframes alliumPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.allium-page-enter {
+  animation: alliumPageEnter 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes alliumRouteProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.allium-route-bar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 35%;
+  background: linear-gradient(90deg, #10B981, #3B82F6);
+  border-radius: 999px;
+  animation: alliumRouteProgress 0.85s ease-in-out infinite;
+  z-index: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allium-page-enter,
+  .allium-route-bar {
+    animation: none !important;
+  }
+}
