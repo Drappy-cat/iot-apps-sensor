@@ -153,7 +153,7 @@ export function OfflineMonitoringScreen() {
   const [cloudAvailableDates, setCloudAvailableDates] = useState<string[]>([HISTORY_START_DATE]);
   const [cloudRows, setCloudRows] = useState<FirebaseReadingRow[]>([]);
   const [isFetchingToday, setIsFetchingToday] = useState<boolean>(false);
-  const [onlineMetric, setOnlineMetric] = useState<"moisture" | "temperature" | "ph">("moisture");
+  const [onlineMetric, setOnlineMetric] = useState<"moisture" | "temperature" | "ph" | "nitrogen">("moisture");
   const [localPage, setLocalPage] = useState<number>(1);
 
   const FIREBASE_BASE_URL = "https://agriculture-esp32-2f547-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -942,7 +942,7 @@ export function OfflineMonitoringScreen() {
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-muted)", fontSize: "11.5px" }}>
                   <Droplets size={14} color="#3B82F6" />
-                  <span>Rata-rata Lengas</span>
+                  <span>Rata-rata Kelembaban</span>
                 </div>
                 <div style={{ fontSize: "22px", fontWeight: 800, color: "var(--text-heading)" }}>
                   {firebaseLatest?.AvgMoisture !== undefined ? `${firebaseLatest.AvgMoisture.toFixed(1)}%` : "--"}
@@ -1166,7 +1166,7 @@ export function OfflineMonitoringScreen() {
                       {z.name}
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", color: "var(--text-muted)" }}>
-                      <span>Lengas:</span>
+                      <span>Kelembaban:</span>
                       <strong style={{ color: "#3B82F6" }}>
                         {z.data?.Moisture !== undefined ? `${z.data.Moisture}%` : "--"}
                       </strong>
@@ -1201,11 +1201,11 @@ export function OfflineMonitoringScreen() {
                 gap: "14px",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px" }}>
+                <div style={{ minWidth: 0 }}>
                   <h4 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", margin: 0, display: "flex", alignItems: "center", gap: "6px" }}>
-                    <TrendingUp size={16} color="#10B981" />
-                    Grafik Tren Firebase (Slide {cloudPage})
+                    <TrendingUp size={16} color="#10B981" style={{ flexShrink: 0 }} />
+                    <span>Grafik Tren Firebase (Slide {cloudPage})</span>
                   </h4>
                   <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "2px 0 0" }}>
                     {cloudGranularity === "minute"
@@ -1216,13 +1216,13 @@ export function OfflineMonitoringScreen() {
                   </p>
                 </div>
 
-                {/* Metric Selector Tabs */}
-                <div style={{ display: "flex", gap: "4px", background: "var(--bg-hover)", padding: "3px", borderRadius: "8px" }}>
+                {/* Metric Selector Tabs (4 Indikator: Kelembaban, Suhu, pH, Nitrogen) */}
+                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", background: "var(--bg-hover)", padding: "3px", borderRadius: "8px" }}>
                   <button
                     type="button"
                     onClick={() => setOnlineMetric("moisture")}
                     style={{
-                      padding: "3px 8px",
+                      padding: "4px 8px",
                       borderRadius: "6px",
                       border: "none",
                       background: onlineMetric === "moisture" ? "#3B82F6" : "transparent",
@@ -1230,15 +1230,16 @@ export function OfflineMonitoringScreen() {
                       fontSize: "11px",
                       fontWeight: 600,
                       cursor: "pointer",
+                      whiteSpace: "nowrap",
                     }}
                   >
-                    Lengas
+                    Kelembaban
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnlineMetric("temperature")}
                     style={{
-                      padding: "3px 8px",
+                      padding: "4px 8px",
                       borderRadius: "6px",
                       border: "none",
                       background: onlineMetric === "temperature" ? "#EF4444" : "transparent",
@@ -1246,6 +1247,7 @@ export function OfflineMonitoringScreen() {
                       fontSize: "11px",
                       fontWeight: 600,
                       cursor: "pointer",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     Suhu
@@ -1254,7 +1256,7 @@ export function OfflineMonitoringScreen() {
                     type="button"
                     onClick={() => setOnlineMetric("ph")}
                     style={{
-                      padding: "3px 8px",
+                      padding: "4px 8px",
                       borderRadius: "6px",
                       border: "none",
                       background: onlineMetric === "ph" ? "#8B5CF6" : "transparent",
@@ -1262,9 +1264,27 @@ export function OfflineMonitoringScreen() {
                       fontSize: "11px",
                       fontWeight: 600,
                       cursor: "pointer",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     pH
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOnlineMetric("nitrogen")}
+                    style={{
+                      padding: "4px 8px",
+                      borderRadius: "6px",
+                      border: "none",
+                      background: onlineMetric === "nitrogen" ? "#10B981" : "transparent",
+                      color: onlineMetric === "nitrogen" ? "#FFFFFF" : "var(--text-muted)",
+                      fontSize: "11px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Nitrogen
                   </button>
                 </div>
               </div>
@@ -1283,7 +1303,9 @@ export function OfflineMonitoringScreen() {
                                 ? "#3B82F6"
                                 : onlineMetric === "temperature"
                                 ? "#EF4444"
-                                : "#8B5CF6"
+                                : onlineMetric === "ph"
+                                ? "#8B5CF6"
+                                : "#10B981"
                             }
                             stopOpacity={0.4}
                           />
@@ -1294,7 +1316,9 @@ export function OfflineMonitoringScreen() {
                                 ? "#3B82F6"
                                 : onlineMetric === "temperature"
                                 ? "#EF4444"
-                                : "#8B5CF6"
+                                : onlineMetric === "ph"
+                                ? "#8B5CF6"
+                                : "#10B981"
                             }
                             stopOpacity={0.0}
                           />
@@ -1312,7 +1336,7 @@ export function OfflineMonitoringScreen() {
                         tick={{ fontSize: 10, fill: "var(--text-muted)" }}
                         axisLine={false}
                         tickLine={false}
-                        width={30}
+                        width={34}
                       />
                       <Tooltip
                         contentStyle={{
@@ -1330,21 +1354,27 @@ export function OfflineMonitoringScreen() {
                             ? "avgMoisture"
                             : onlineMetric === "temperature"
                             ? "temperature"
-                            : "ph"
+                            : onlineMetric === "ph"
+                            ? "ph"
+                            : "n"
                         }
                         name={
                           onlineMetric === "moisture"
                             ? "Kelembaban (%)"
                             : onlineMetric === "temperature"
                             ? "Suhu (°C)"
-                            : "pH"
+                            : onlineMetric === "ph"
+                            ? "pH Tanah"
+                            : "Nitrogen (mg/kg)"
                         }
                         stroke={
                           onlineMetric === "moisture"
                             ? "#3B82F6"
                             : onlineMetric === "temperature"
                             ? "#EF4444"
-                            : "#8B5CF6"
+                            : onlineMetric === "ph"
+                            ? "#8B5CF6"
+                            : "#10B981"
                         }
                         strokeWidth={2.5}
                         fillOpacity={1}

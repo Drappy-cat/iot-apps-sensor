@@ -403,7 +403,7 @@ export function ScheduleScreen() {
             </div>
             <span style={{ fontSize: "10.5px", color: lastEvent ? "#3B82F6" : "var(--text-muted)", fontWeight: lastEvent ? 600 : 400 }}>
               {lastEvent
-                ? `${lastEvent.dateLabel} • Lengas ${lastEvent.moistureStart}%→${lastEvent.moistureEnd}% (Ketuk detail)`
+                ? `${lastEvent.dateLabel} • Kelembaban ${lastEvent.moistureStart}%→${lastEvent.moistureEnd}% (Ketuk detail)`
                 : "Menunggu data OPEN"}
             </span>
           </div>
@@ -609,7 +609,7 @@ export function ScheduleScreen() {
                           {ev.maxDebit > 0 ? `• Puncak ${ev.maxDebit} L/m` : ""}
                         </span>
                         <span>
-                          🌱 Lengas:{" "}
+                          💧 Kelembaban:{" "}
                           <strong>
                             {ev.moistureStart}% → {ev.moistureEnd}%
                           </strong>
@@ -630,7 +630,7 @@ export function ScheduleScreen() {
                       <th style={{ padding: "8px 6px" }}>Waktu Open → Close</th>
                       <th style={{ padding: "8px 6px" }}>Durasi</th>
                       <th style={{ padding: "8px 6px" }}>Debit / Δ Air</th>
-                      <th style={{ padding: "8px 6px" }}>Lengas</th>
+                      <th style={{ padding: "8px 6px" }}>Kelembaban</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -444,7 +444,7 @@ function parseValveEventsFromWindow(
         moistureEnd: m.avgMoisture,
         phStart: activeOpen.phStart,
         tempStart: activeOpen.tempStart,
-        note: `Katup terbuka otomatis/manual (${formatDurationId(openSec)}, lengas ${activeOpen.moistureStart}% → ${m.avgMoisture}%)`,
+        note: `Katup terbuka otomatis/manual (${formatDurationId(openSec)}, kelembaban ${activeOpen.moistureStart}% → ${m.avgMoisture}%)`,
       });
       activeOpen = null;
     } else if (prevMetrics) {

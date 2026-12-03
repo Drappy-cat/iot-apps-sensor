@@ -64,9 +64,11 @@ export interface SoilDataPoint {
 }
 
 const chartModes = [
-  { id: "all", label: "Kelembaban & pH" },
+  { id: "all", label: "Gabungan" },
   { id: "moisture", label: "Kelembaban" },
-  { id: "ph", label: "pH Tanah" },
+  { id: "suhu", label: "Suhu" },
+  { id: "ph", label: "pH" },
+  { id: "n", label: "Nitrogen" },
 ];
 
 const eventFilters = [
@@ -90,23 +92,41 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         }}
       >
         <p style={{ fontSize: "11px", color: "#94A3B8", marginBottom: "6px", fontWeight: 600 }}>{label}</p>
-        {payload.map((p: any) => (
-          <div key={p.name} style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "2px" }}>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                background: p.color,
-                display: "inline-block",
-              }}
-            />
-            <span style={{ fontSize: "12.5px", fontWeight: 600, color: "#F8FAFC" }}>
-              {p.name === "moisture" ? "Kelembaban" : "pH Tanah"}: {p.value}
-              {p.name === "moisture" ? "%" : ""}
-            </span>
-          </div>
-        ))}
+        {payload.map((p: any) => {
+          const metricLabel =
+            p.name === "moisture"
+              ? "Kelembaban"
+              : p.name === "suhu"
+              ? "Suhu"
+              : p.name === "n"
+              ? "Nitrogen"
+              : "pH Tanah";
+          const unit =
+            p.name === "moisture"
+              ? "%"
+              : p.name === "suhu"
+              ? "°C"
+              : p.name === "n"
+              ? " mg/kg"
+              : "";
+          return (
+            <div key={p.name} style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "2px" }}>
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: p.color,
+                  display: "inline-block",
+                }}
+              />
+              <span style={{ fontSize: "12.5px", fontWeight: 600, color: "#F8FAFC" }}>
+                {metricLabel}: {p.value}
+                {unit}
+              </span>
+            </div>
+          );
+        })}
       </div>
     );
   }
@@ -137,7 +157,7 @@ export function AnalyticsScreen() {
   const [localPage, setLocalPage] = useState<number>(1);
   const [isLoadingLocal, setIsLoadingLocal] = useState<boolean>(false);
 
-  const [activeChartMode, setActiveChartMode] = useState<"all" | "moisture" | "ph">("all");
+  const [activeChartMode, setActiveChartMode] = useState<"all" | "moisture" | "suhu" | "ph" | "n">("all");
   const [eventFilter, setEventFilter] = useState<"all" | "valve" | "warning" | "optimal">("all");
   const [isExportingPDF, setIsExportingPDF] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -295,6 +315,16 @@ export function AnalyticsScreen() {
     activeSlidePoints.length > 0
       ? (activeSlidePoints.reduce((acc, curr) => acc + curr.ph, 0) / activeSlidePoints.length).toFixed(2)
       : "0.00";
+  const tempPoints = activeSlidePoints.filter((pt) => pt.suhu !== undefined);
+  const avgSuhu =
+    tempPoints.length > 0
+      ? (tempPoints.reduce((acc, curr) => acc + (curr.suhu || 0), 0) / tempPoints.length).toFixed(1)
+      : "--";
+  const nPoints = activeSlidePoints.filter((pt) => pt.n !== undefined);
+  const avgN =
+    nPoints.length > 0
+      ? Math.round(nPoints.reduce((acc, curr) => acc + (curr.n || 0), 0) / nPoints.length).toString()
+      : "--";
 
   const activePeriodLabel =
     dataSource === "firebase"
@@ -603,7 +633,7 @@ export function AnalyticsScreen() {
               </span>
             </div>
 
-            <div style={{ display: "flex", gap: "4px", background: "var(--bg-hover)", borderRadius: "10px", padding: "2px" }}>
+            <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", background: "var(--bg-hover)", borderRadius: "10px", padding: "3px" }}>
               {chartModes.map((m) => (
                 <button
                   key={m.id}
@@ -621,6 +651,7 @@ export function AnalyticsScreen() {
                     fontWeight: activeChartMode === m.id ? 700 : 500,
                     cursor: "pointer",
                     boxShadow: activeChartMode === m.id ? "0px 2px 4px rgba(0,0,0,0.06)" : "none",
+                    whiteSpace: "nowrap",
                   }}
                 >
                   {m.label}
@@ -642,6 +673,14 @@ export function AnalyticsScreen() {
                       <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
                       <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                     </linearGradient>
+                    <linearGradient id="colorSuhu" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#EF4444" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="colorNitrogen" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                    </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
                   <XAxis dataKey="time" stroke="var(--text-muted)" fontSize={10} tickLine={false} />
@@ -659,8 +698,16 @@ export function AnalyticsScreen() {
                     <Area type="monotone" dataKey="moisture" name="moisture" stroke="#3B82F6" strokeWidth={2.5} fillOpacity={1} fill="url(#colorMoisture)" />
                   )}
 
+                  {activeChartMode === "suhu" && (
+                    <Area type="monotone" dataKey="suhu" name="suhu" stroke="#EF4444" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSuhu)" />
+                  )}
+
                   {activeChartMode === "ph" && (
                     <Area type="monotone" dataKey="ph" name="ph" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPH)" />
+                  )}
+
+                  {activeChartMode === "n" && (
+                    <Area type="monotone" dataKey="n" name="n" stroke="#7C3AED" strokeWidth={2.5} fillOpacity={1} fill="url(#colorNitrogen)" />
                   )}
                 </AreaChart>
               </ResponsiveContainer>
@@ -716,7 +763,7 @@ export function AnalyticsScreen() {
           >
             <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Rata-rata pH Tanah</p>
             <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-              <span style={{ fontSize: "28px", fontWeight: 800, color: "var(--text-primary)" }}>{avgPH}</span>
+              <span style={{ fontSize: "clamp(22px, 6vw, 28px)", fontWeight: 800, color: "var(--text-primary)" }}>{avgPH}</span>
               <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-muted)" }}>pH</span>
             </div>
             <span
@@ -731,6 +778,58 @@ export function AnalyticsScreen() {
                   ? "Kondisi Netral Optimal"
                   : `Kondisi Tanah ${getPhStatus(Number(avgPH))}`
                 : "Menunggu data"}
+            </span>
+          </div>
+
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "16px",
+              padding: "14px",
+              boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
+              minWidth: 0,
+            }}
+          >
+            <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Rata-rata Suhu Tanah</p>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
+              <span style={{ fontSize: "clamp(22px, 6vw, 28px)", fontWeight: 800, color: "var(--text-primary)" }}>{avgSuhu}</span>
+              <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-muted)" }}>°C</span>
+            </div>
+            <span
+              style={{
+                fontSize: "11px",
+                color: avgSuhu !== "--" && Number(avgSuhu) <= 32 ? "#16A34A" : "#F97316",
+                fontWeight: 600,
+              }}
+            >
+              {avgSuhu !== "--" ? (Number(avgSuhu) <= 32 ? "Suhu Tanah Ideal" : "Cukup Panas") : "Menunggu data"}
+            </span>
+          </div>
+
+          <div
+            style={{
+              background: "var(--bg-card)",
+              borderRadius: "16px",
+              padding: "14px",
+              boxShadow: "var(--glow-card)",
+              border: "1px solid var(--border-subtle)",
+              minWidth: 0,
+            }}
+          >
+            <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>Rata-rata Nitrogen (N)</p>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
+              <span style={{ fontSize: "clamp(22px, 6vw, 28px)", fontWeight: 800, color: "var(--text-primary)" }}>{avgN}</span>
+              <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-muted)" }}>mg/kg</span>
+            </div>
+            <span
+              style={{
+                fontSize: "11px",
+                color: avgN !== "--" && Number(avgN) >= 30 ? "#16A34A" : "#F97316",
+                fontWeight: 600,
+              }}
+            >
+              {avgN !== "--" ? (Number(avgN) >= 30 ? "Kadar N Cukup" : "Perlu Pupuk N") : "Menunggu data"}
             </span>
           </div>
         </div>
