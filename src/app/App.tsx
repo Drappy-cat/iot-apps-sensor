@@ -105,13 +105,13 @@ function AppContent() {
           maxWidth: isSimulatorBezel ? getContainerMaxWidth() : "100%",
           ...(isSimulatorBezel
             ? {
-                height: "min(860px, calc(100dvh - 68px))",
+                height: "max(520px, min(860px, calc(100dvh - 68px)))",
                 minHeight: "520px",
                 transform: "translateZ(0)",
                 borderRadius: "24px",
                 overflow: "hidden",
                 boxShadow: "0px 10px 40px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.06)",
-                "--app-min-h": "100%",
+                "--app-min-h": "max(520px, min(860px, calc(100dvh - 68px)))",
               }
             : {
                 minHeight: "100dvh",

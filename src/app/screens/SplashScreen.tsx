@@ -148,9 +148,9 @@ export function SplashScreen() {
           <AnimatePresence>
             {phase !== "logo" && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
+                transition={{ duration: 0.36, ease: "easeOut" }}
                 className="splash-brand-titles"
               >
                 <p className="splash-greeting">SELAMAT DATANG DI</p>
