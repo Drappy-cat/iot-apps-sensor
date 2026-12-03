@@ -1285,7 +1285,7 @@ export function SettingsScreen() {
           <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
             <img
               src={logoImg}
-              alt="Vigna Smart"
+              alt="Allium Smart"
               style={{
                 width: "28px",
                 height: "28px",
@@ -1309,7 +1309,7 @@ export function SettingsScreen() {
               whiteSpace: "nowrap",
             }}
           >
-            v1.0.0 VIGNA SMART
+            v1.0.0 ALLIUM SMART
           </span>
         </div>
 

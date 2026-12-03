@@ -237,7 +237,7 @@ export function ScheduleScreen() {
         <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "1 1 200px" }}>
           <img
             src={logoImg}
-            alt="VIGNA SMART"
+            alt="ALLIUM SMART"
             style={{
               width: "34px",
               height: "34px",

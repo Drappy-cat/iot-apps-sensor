@@ -323,7 +323,7 @@ export function AnalyticsScreen() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `Riwayat_VIGNA_SMART_${activePeriodLabel}.csv`);
+    link.setAttribute("download", `Riwayat_ALLIUM_SMART_${activePeriodLabel}.csv`);
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -382,7 +382,7 @@ export function AnalyticsScreen() {
         <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
           <img
             src={logoImg}
-            alt="VIGNA SMART"
+            alt="ALLIUM SMART"
             style={{
               width: "32px",
               height: "32px",

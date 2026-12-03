@@ -139,7 +139,7 @@ export function SplashScreen() {
             />
             <img
               src={logoImg}
-              alt="Vigna Smart Logo"
+              alt="Allium Smart Logo"
               className="splash-logo-img"
             />
           </motion.div>
@@ -154,7 +154,7 @@ export function SplashScreen() {
                 className="splash-brand-titles"
               >
                 <p className="splash-greeting">SELAMAT DATANG DI</p>
-                <h1 className="splash-title-white">VIGNA</h1>
+                <h1 className="splash-title-white">ALLIUM</h1>
                 <h1 className="splash-title-accent">SMART</h1>
               </motion.div>
             )}
@@ -276,7 +276,7 @@ export function SplashScreen() {
         transition={{ delay: 1.2 }}
         className="splash-version-text"
       >
-        v1.2.0 · © 2026 VIGNA SMART System
+        v1.2.0 · © 2026 ALLIUM SMART System
       </motion.p>
     </div>
   );

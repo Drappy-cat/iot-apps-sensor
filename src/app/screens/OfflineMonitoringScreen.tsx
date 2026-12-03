@@ -630,7 +630,7 @@ export function OfflineMonitoringScreen() {
             <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
               <img
                 src={logoImg}
-                alt="VIGNA SMART"
+                alt="ALLIUM SMART"
                 style={{
                   width: "24px",
                   height: "24px",

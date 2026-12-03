@@ -1,4 +1,4 @@
-# 🌿 VIGNA SMART - IoT Smart Soil Moisture & pH Monitoring & Control System with Live Field Camera
+# 🧅 ALLIUM SMART - IoT Smart Soil Moisture & pH Monitoring & Control System with Live Field Camera
 
 [![React](https://img.shields.io/badge/React-18/19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)

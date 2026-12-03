@@ -268,7 +268,7 @@ export function RegisterScreen() {
           >
             <img
               src={logoImg}
-              alt="Vigna Smart Logo"
+              alt="Allium Smart Logo"
               style={{
                 width: "100%",
                 height: "100%",
@@ -282,7 +282,7 @@ export function RegisterScreen() {
               Buat Akun Baru
             </h1>
             <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", margin: 0 }}>
-              VIGNA SMART System
+              ALLIUM SMART System
             </p>
           </div>
         </div>
@@ -585,7 +585,7 @@ export function RegisterScreen() {
           </div>
           <p style={{ fontSize: "13px", color: "var(--text-secondary)", lineHeight: 1.5, margin: 0 }}>
             Saya menyetujui <span style={{ color: "#10B981", fontWeight: 600 }}>Syarat & Ketentuan</span> serta{" "}
-            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> VIGNA SMART System.
+            <span style={{ color: "#10B981", fontWeight: 600 }}>Kebijakan Privasi</span> ALLIUM SMART System.
           </p>
         </div>
         {submitted && errors.agree && (

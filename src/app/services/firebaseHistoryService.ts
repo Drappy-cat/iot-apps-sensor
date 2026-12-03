@@ -1,5 +1,5 @@
 /**
- * Firebase History Service — Vigna Smart
+ * Firebase History Service — Allium Smart
  * Mengambil seluruh riwayat pembacaan sensor dan log buka-tutup Solenoid Valve
  * langsung dari Firebase Realtime Database (node `test_kalibrasi/readings`)
  * mulai tanggal 25 November 2026 pukul 00:00 WIB dengan query `$key` hemat RAM & kuota.

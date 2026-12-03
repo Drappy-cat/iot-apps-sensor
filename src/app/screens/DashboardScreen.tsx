@@ -153,7 +153,7 @@ export function DashboardScreen() {
         <div style={{ display: "flex", alignItems: "center", gap: "8px 10px", flexWrap: "wrap", minWidth: 0, flex: "1 1 0" }}>
           <img
             src={logoImg}
-            alt="VIGNA SMART"
+            alt="ALLIUM SMART"
             style={{
               width: "36px",
               height: "36px",
@@ -166,7 +166,7 @@ export function DashboardScreen() {
           />
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
             <span style={{ fontSize: "clamp(16px, 4.4vw, 18px)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.4px", lineHeight: 1.15 }}>
-              VIGNA SMART
+              ALLIUM SMART
             </span>
             <span style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: 500 }}>
               Beranda Pemantauan

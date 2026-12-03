@@ -160,7 +160,7 @@ export function LoginScreen() {
               >
                 <img
                   src={logoImg}
-                  alt="VIGNA SMART"
+                  alt="ALLIUM SMART"
                   style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
                 />
               </motion.div>
@@ -179,7 +179,7 @@ export function LoginScreen() {
                   Selamat datang, {authTransition.name}
                 </h2>
                 <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.8)", margin: 0 }}>
-                  Memasuki Dashboard VIGNA SMART...
+                  Memasuki Dashboard ALLIUM SMART...
                 </p>
               </motion.div>
             </div>
@@ -286,7 +286,7 @@ export function LoginScreen() {
         >
           <img
             src={logoImg}
-            alt="Vigna Smart Logo"
+            alt="Allium Smart Logo"
             style={{
               width: "100%",
               height: "100%",
@@ -306,7 +306,7 @@ export function LoginScreen() {
             textAlign: "center",
           }}
         >
-          VIGNA SMART
+          ALLIUM SMART
         </h1>
         <span
           style={{
@@ -442,7 +442,7 @@ export function LoginScreen() {
           </button>
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400, lineHeight: 1.6 }}>
-          © 2026 VIGNA SMART System
+          © 2026 ALLIUM SMART System
         </p>
         <p style={{ fontSize: "11px", color: "var(--border-strong)", fontWeight: 400 }}>
           Fuzzy Logic Automation System • v1.0.0
@@ -596,7 +596,7 @@ function QrLoginPanel({ onSuccess }: { onSuccess: (userName: string) => void }) 
     return () => clearTimeout(t4);
   }, [status, onSuccess]);
 
-  const qrValue = `https://vignasmart.iot/auth?token=${token}`;
+  const qrValue = `https://alliumsmart.iot/auth?token=${token}`;
   const expiredPct = (countdown / QR_EXPIRE_SEC) * 100;
 
   return (
@@ -615,7 +615,7 @@ function QrLoginPanel({ onSuccess }: { onSuccess: (userName: string) => void }) 
             Cara login dengan QR Code
           </p>
           <p style={{ margin: 0, fontSize: "11px", color: "#3B82F6", lineHeight: 1.6 }}>
-            Buka aplikasi VIGNA SMART di HP Anda → Tap ikon QR → Arahkan kamera ke kode ini
+            Buka aplikasi ALLIUM SMART di HP Anda → Tap ikon QR → Arahkan kamera ke kode ini
           </p>
         </div>
       </div>
