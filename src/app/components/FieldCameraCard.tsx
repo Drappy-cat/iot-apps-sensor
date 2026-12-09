@@ -36,7 +36,23 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { NPKSensorData } from "../types/sensor";
-import { PEST_DATABASE, PestDetectionResult } from "../utils/pestDatabase";
+import {
+  PEST_DATABASE,
+  PestDetectionResult,
+  buildDiagnosisFromDetection,
+} from "../utils/pestDatabase";
+import {
+  AIModelStatus,
+  PEST_SHORT_LABELS,
+  PestClassId,
+} from "../types/pestDetection";
+import {
+  detectPestsFromSource,
+  loadImageFromDataUrl,
+  loadPestModel,
+  renderAnnotatedSnapshot,
+  subscribePestModelStatus,
+} from "../services/pestInferenceService";
 import { pushGeneralNotification } from "../services/localNotificationService";
 import { hapticWarning, hapticError } from "../services/hapticsService";
 
@@ -59,6 +75,9 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [activeDiagnosis, setActiveDiagnosis] = useState<PestDetectionResult | null>(null);
+  const [noDetectionMessage, setNoDetectionMessage] = useState<string | null>(null);
+  const [aiModelStatus, setAiModelStatus] = useState<AIModelStatus>("idle");
+  const [aiModelError, setAiModelError] = useState<string | null>(null);
   const [targetPreset, setTargetPreset] = useState<string>("auto");
   const [expandPrevention, setExpandPrevention] = useState<boolean>(true);
 
@@ -331,9 +350,28 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
     }
   };
 
-  // Save captured photos to localStorage
+  // Sinkronkan status loading model ONNX YOLOv11s
   useEffect(() => {
-    localStorage.setItem("iot_captured_photos", JSON.stringify(capturedPhotos));
+    return subscribePestModelStatus((status, err) => {
+      setAiModelStatus(status);
+      setAiModelError(err ?? null);
+    });
+  }, []);
+
+  // Save captured photos to localStorage (aman terhadap QuotaExceededError)
+  useEffect(() => {
+    try {
+      localStorage.setItem("iot_captured_photos", JSON.stringify(capturedPhotos));
+    } catch {
+      try {
+        localStorage.setItem(
+          "iot_captured_photos",
+          JSON.stringify(capturedPhotos.slice(0, 5))
+        );
+      } catch {
+        // Abaikan jika kuota localStorage tetap penuh
+      }
+    }
   }, [capturedPhotos]);
 
   // Handle starting device webcam/phone camera
@@ -342,6 +380,7 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
     setErrorMsg(null);
     setDisconnectAlert(null);
     stopCamera();
+    void loadPestModel().catch(() => {});
 
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -538,6 +577,7 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
   };
 
   const startEspCamera = () => {
+    void loadPestModel().catch(() => {});
     if (espStreamMode === "direct") {
       startEspDirectStream();
     } else {
@@ -741,45 +781,94 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
     }
   };
 
-  // Run AI Vision Scan
-  const runAIVisionScan = (customPresetKey?: string, capturedDataUrl?: string) => {
-    setIsScanning(true);
-    setActiveDiagnosis(null);
-
-    // AI simulation delay with scanning effect
-    setTimeout(() => {
-      let chosenKey = customPresetKey || targetPreset;
-      if (chosenKey === "auto") {
-        // If auto, evaluate based on sensor environment & realistic agricultural probabilities
-        if (sensorData.moisture > 78 && sensorData.ph < 6.0) {
-          chosenKey = "daun_layu_fusarium";
-        } else if (sensorData.moisture < 50) {
-          chosenKey = "kutu_kebul";
-        } else {
-          const pestKeys = ["ulat_grayak", "kutu_kebul", "ulat_penggulung", "kutu_daun_aphids", "tanaman_sehat"];
-          chosenKey = pestKeys[Math.floor(Math.random() * pestKeys.length)];
-        }
-      }
-
-      const diagnosisResult = PEST_DATABASE[chosenKey] || PEST_DATABASE["ulat_grayak"];
-      setActiveDiagnosis(diagnosisResult);
-      setIsScanning(false);
-
-      if (capturedDataUrl) {
-        saveCapturedSnapshot(capturedDataUrl, diagnosisResult);
-      }
-    }, 1500);
-  };
-
-  // Save snapshot to history
-  const saveCapturedSnapshot = (dataUrl: string, diagnosis?: PestDetectionResult) => {
-    const nowStr = new Intl.DateTimeFormat("id-ID", {
+  const formatNowTimestamp = () =>
+    new Intl.DateTimeFormat("id-ID", {
       day: "2-digit",
       month: "short",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date());
+
+  // Mode simulasi preset (hanya dijalankan jika user memilih preset manual di dropdown)
+  const runPresetSimulation = (presetKey: string, capturedDataUrl?: string) => {
+    setIsScanning(true);
+    setActiveDiagnosis(null);
+    setNoDetectionMessage(null);
+    setErrorMsg(null);
+
+    setTimeout(() => {
+      const base = PEST_DATABASE[presetKey] || PEST_DATABASE["ulat_grayak"];
+      const diagnosisResult: PestDetectionResult = {
+        ...base,
+        isRealAI: false,
+      };
+      setActiveDiagnosis(diagnosisResult);
+      setIsScanning(false);
+
+      if (capturedDataUrl) {
+        saveCapturedSnapshot(capturedDataUrl, diagnosisResult);
+      }
+    }, 600);
+  };
+
+  // Jalankan inferensi AI YOLOv11s nyata (ONNX Runtime Web on-device)
+  const runRealAIVisionScan = async (
+    source: HTMLCanvasElement | HTMLImageElement,
+    sourceTag: string
+  ) => {
+    setIsScanning(true);
+    setActiveDiagnosis(null);
+    setNoDetectionMessage(null);
+    setErrorMsg(null);
+
+    try {
+      const inference = await detectPestsFromSource(source, {
+        confThreshold: 0.35,
+        iouThreshold: 0.45,
+      });
+
+      const nowStr = formatNowTimestamp();
+      const annotatedDataUrl = renderAnnotatedSnapshot(source, inference.detections, {
+        maxDimension: 960,
+        watermark: {
+          moisture: sensorData.moisture,
+          ph: sensorData.ph,
+          sourceTag,
+          timestamp: nowStr,
+        },
+      });
+
+      const diagnosis = buildDiagnosisFromDetection(inference);
+      if (diagnosis) {
+        setActiveDiagnosis(diagnosis);
+        saveCapturedSnapshot(annotatedDataUrl, diagnosis);
+      } else {
+        setNoDetectionMessage(
+          `Tidak ada hama atau gejala penyakit daun yang terdeteksi jelas (${inference.inferenceTimeMs} ms). Dekatkan kamera ke daun/hama dan pastikan pencahayaan cukup.`
+        );
+        saveCapturedSnapshot(annotatedDataUrl, undefined);
+      }
+    } catch (err: any) {
+      const rawMsg = err?.message || "Gagal menjalankan inferensi AI YOLOv11s.";
+      if (
+        rawMsg.toLowerCase().includes("tainted") ||
+        rawMsg.toLowerCase().includes("cross-origin")
+      ) {
+        setErrorMsg(
+          "Frame ESP32 Direct diblokir aturan CORS browser untuk analisis AI. Ganti ke mode WebSocket Relay atau gunakan fitur Unggah Foto."
+        );
+      } else {
+        setErrorMsg(`Inferensi AI gagal: ${rawMsg}`);
+      }
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  // Save snapshot to history
+  const saveCapturedSnapshot = (dataUrl: string, diagnosis?: PestDetectionResult) => {
+    const nowStr = formatNowTimestamp();
 
     const newPhoto: CapturedPhoto = {
       id: Date.now().toString(),
@@ -793,9 +882,9 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
     setCapturedPhotos((prev) => [newPhoto, ...prev.slice(0, 9)]);
   };
 
-  // Capture snapshot from video/image feed (Device or ESP32)
-  const takeSnapshotAndScan = () => {
-    if (!isCameraActive) return;
+  // Capture clean frame from video/image feed (Device or ESP32) lalu pindai AI sebelum watermark
+  const takeSnapshotAndScan = async () => {
+    if (!isCameraActive || isScanning) return;
 
     setFlashEffect(true);
     setTimeout(() => setFlashEffect(false), 200);
@@ -818,50 +907,49 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     }
 
-    // Watermark with sensor readings, timestamp, and source
-    const nowStr = new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date());
-
-    const bannerHeight = 44;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    ctx.fillRect(0, canvas.height - bannerHeight, canvas.width, bannerHeight);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "bold 14px sans-serif";
     const srcTag = cameraSource === "esp32" ? "ESP32-CAM" : "Kamera HP";
-    ctx.fillText(
-      `💧 Kelembaban: ${sensorData.moisture.toFixed(1)}% | 🧪 pH: ${sensorData.ph.toFixed(1)} [${srcTag}]`,
-      14,
-      canvas.height - 18
-    );
 
-    ctx.font = "12px sans-serif";
-    ctx.fillStyle = "#CBD5E1";
-    const timeWidth = ctx.measureText(nowStr).width;
-    ctx.fillText(nowStr, canvas.width - timeWidth - 14, canvas.height - 18);
+    if (targetPreset !== "auto") {
+      const dataUrl = renderAnnotatedSnapshot(canvas, [], {
+        maxDimension: 960,
+        watermark: {
+          moisture: sensorData.moisture,
+          ph: sensorData.ph,
+          sourceTag: srcTag,
+          timestamp: formatNowTimestamp(),
+        },
+      });
+      runPresetSimulation(targetPreset, dataUrl);
+      return;
+    }
 
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-    runAIVisionScan(undefined, dataUrl);
+    await runRealAIVisionScan(canvas, srcTag);
   };
 
   // Handle upload leaf image from device
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        if (dataUrl) {
-          runAIVisionScan(undefined, dataUrl);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+    e.target.value = "";
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const dataUrl = event.target?.result as string;
+      if (!dataUrl) return;
+
+      if (targetPreset !== "auto") {
+        runPresetSimulation(targetPreset, dataUrl);
+        return;
+      }
+
+      try {
+        const img = await loadImageFromDataUrl(dataUrl);
+        await runRealAIVisionScan(img, "Upload Foto");
+      } catch (err: any) {
+        setErrorMsg(err?.message || "Gagal membaca file gambar yang diunggah.");
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   // Cleanup camera streams on unmount
@@ -1298,51 +1386,106 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
         </div>
       )}
 
-      {/* Target Simulation Filter / Quick Mode */}
+      {/* Mode Deteksi AI YOLOv11s & Status Model */}
       <div
         style={{
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
+          flexDirection: "column",
+          gap: "8px",
           background: "var(--bg-app)",
           borderRadius: "12px",
           padding: "8px 12px",
-          gap: "8px",
           fontSize: "12px",
         }}
       >
-        <span style={{ color: "var(--text-muted)", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
-          <Scan size={14} color="#3B82F6" />
-          Target Deteksi:
-        </span>
-        <select
-          value={targetPreset}
-          onChange={(e) => {
-            setTargetPreset(e.target.value);
-            if (e.target.value !== "auto") {
-              runAIVisionScan(e.target.value);
-            }
-          }}
+        <div
           style={{
-            background: "var(--bg-card)",
-            color: "var(--text-primary)",
-            border: "1px solid var(--border-card)",
-            borderRadius: "8px",
-            padding: "4px 8px",
-            fontSize: "12px",
-            fontWeight: 600,
-            cursor: "pointer",
-            outline: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+            flexWrap: "wrap",
           }}
         >
-          <option value="auto">⚡ Otomatis (Scan AI Pintar)</option>
-          <option value="ulat_grayak">🐛 Ulat Grayak (Pengerat)</option>
-          <option value="kutu_kebul">🪰 Kutu Kebul (Vektor Kuning)</option>
-          <option value="ulat_penggulung">🍃 Ulat Penggulung Daun</option>
-          <option value="kutu_daun_aphids">🦗 Kutu Daun (Aphids)</option>
-          <option value="daun_layu_fusarium">🍂 Daun Layu (Fusarium/Bakteri)</option>
-          <option value="tanaman_sehat">🌱 Tanaman Sehat Bebas Hama</option>
-        </select>
+          <span style={{ color: "var(--text-muted)", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
+            <Scan size={14} color="#3B82F6" />
+            Mode Deteksi:
+          </span>
+          <select
+            value={targetPreset}
+            onChange={(e) => {
+              const nextVal = e.target.value;
+              setTargetPreset(nextVal);
+              if (nextVal !== "auto") {
+                runPresetSimulation(nextVal);
+              } else {
+                setActiveDiagnosis(null);
+                setNoDetectionMessage(null);
+              }
+            }}
+            style={{
+              background: "var(--bg-card)",
+              color: "var(--text-primary)",
+              border: "1px solid var(--border-card)",
+              borderRadius: "8px",
+              padding: "4px 8px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+              outline: "none",
+            }}
+          >
+            <option value="auto">⚡ AI YOLOv11s (Deteksi Nyata 6 Kelas)</option>
+            <option value="ulat_grayak">🧪 Simulasi: Ulat Grayak</option>
+            <option value="kutu_kebul">🧪 Simulasi: Kutu Kebul</option>
+            <option value="ulat_penggulung">🧪 Simulasi: Ulat Penggulung Daun</option>
+            <option value="kutu_daun_aphids">🧪 Simulasi: Kutu Daun (Aphids)</option>
+            <option value="daun_layu_fusarium">🧪 Simulasi: Daun Layu (Fusarium)</option>
+            <option value="tanaman_sehat">🧪 Simulasi: Tanaman Sehat</option>
+          </select>
+        </div>
+
+        {targetPreset === "auto" && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "11px" }}>
+            <span style={{ color: "var(--text-muted)" }}>
+              Engine On-Device: <strong>YOLOv11s ONNX</strong> (Offline Ready)
+            </span>
+            <span
+              style={{
+                fontWeight: 700,
+                padding: "2px 8px",
+                borderRadius: "999px",
+                background:
+                  aiModelStatus === "ready"
+                    ? "rgba(34, 197, 94, 0.14)"
+                    : aiModelStatus === "loading"
+                    ? "rgba(59, 130, 246, 0.14)"
+                    : aiModelStatus === "error"
+                    ? "rgba(239, 68, 68, 0.14)"
+                    : "rgba(148, 163, 184, 0.16)",
+                color:
+                  aiModelStatus === "ready"
+                    ? "#16A34A"
+                    : aiModelStatus === "loading"
+                    ? "#2563EB"
+                    : aiModelStatus === "error"
+                    ? "#DC2626"
+                    : "var(--text-muted)",
+              }}
+            >
+              {aiModelStatus === "ready"
+                ? "Model Siap"
+                : aiModelStatus === "loading"
+                ? "Memuat Model..."
+                : aiModelStatus === "error"
+                ? "Model Error"
+                : "Siaga"}
+            </span>
+          </div>
+        )}
+        {aiModelStatus === "error" && aiModelError && (
+          <span style={{ fontSize: "11px", color: "#DC2626" }}>{aiModelError}</span>
+        )}
       </div>
 
       {/* Camera Viewport / Stream Container */}
@@ -2024,6 +2167,41 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
         )}
       </div>
 
+      {/* Pesan jika tidak ada objek terdeteksi oleh model YOLOv11s */}
+      {noDetectionMessage && !activeDiagnosis && (
+        <div
+          style={{
+            padding: "12px 14px",
+            borderRadius: "14px",
+            background: "rgba(59, 130, 246, 0.08)",
+            border: "1px solid rgba(59, 130, 246, 0.28)",
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: "10px",
+            fontSize: "12px",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+            <Info size={16} color="#2563EB" style={{ flexShrink: 0, marginTop: "2px" }} />
+            <span>{noDetectionMessage}</span>
+          </div>
+          <button
+            onClick={() => setNoDetectionMessage(null)}
+            style={{
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              color: "var(--text-muted)",
+              padding: "2px",
+            }}
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
       {/* Live AI Diagnosis Card (When detection is triggered) */}
       <AnimatePresence>
         {activeDiagnosis && (
@@ -2113,6 +2291,22 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                     <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563EB" }}>
                       Akurasi AI: {activeDiagnosis.confidence}%
                     </span>
+                    <span
+                      style={{
+                        fontSize: "10.5px",
+                        fontWeight: 700,
+                        padding: "2px 7px",
+                        borderRadius: "6px",
+                        background: activeDiagnosis.isRealAI
+                          ? "rgba(37, 99, 235, 0.12)"
+                          : "rgba(148, 163, 184, 0.18)",
+                        color: activeDiagnosis.isRealAI ? "#2563EB" : "var(--text-muted)",
+                      }}
+                    >
+                      {activeDiagnosis.isRealAI
+                        ? `YOLOv11s${activeDiagnosis.inferenceTimeMs ? ` • ${activeDiagnosis.inferenceTimeMs} ms` : ""}`
+                        : "Mode Simulasi"}
+                    </span>
                   </div>
                   <h4 style={{ fontSize: "16px", fontWeight: 800, color: "var(--text-primary)", margin: "4px 0 0" }}>
                     {activeDiagnosis.name}
@@ -2120,6 +2314,30 @@ export function FieldCameraCard({ sensorData }: FieldCameraCardProps) {
                   <p style={{ fontSize: "12px", fontStyle: "italic", color: "var(--text-muted)", margin: "1px 0 0" }}>
                     {activeDiagnosis.scientificName}
                   </p>
+                  {activeDiagnosis.isRealAI &&
+                    activeDiagnosis.classCounts &&
+                    Object.keys(activeDiagnosis.classCounts).length > 0 && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", marginTop: "6px" }}>
+                        {(Object.entries(activeDiagnosis.classCounts) as [PestClassId, number][]).map(
+                          ([cls, count]) => (
+                            <span
+                              key={cls}
+                              style={{
+                                fontSize: "10.5px",
+                                fontWeight: 700,
+                                padding: "2px 7px",
+                                borderRadius: "999px",
+                                background: "var(--bg-card)",
+                                border: "1px solid var(--border-card)",
+                                color: "var(--text-secondary)",
+                              }}
+                            >
+                              {PEST_SHORT_LABELS[cls]} ×{count}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    )}
                 </div>
               </div>
 

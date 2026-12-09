@@ -28,6 +28,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    exclude: ['onnxruntime-web', 'onnxruntime-web/wasm'],
     include: [
       'react',
       'react-dom',
@@ -51,10 +52,11 @@ export default defineConfig({
           'vendor-pdf': ['jspdf', 'jspdf-autotable'],
           'vendor-motion': ['motion'],
           'vendor-firebase': ['firebase/app', 'firebase/database'],
+          'vendor-onnx': ['onnxruntime-web/wasm'],
         },
       },
     },
     chunkSizeWarningLimit: 800,
   },
-  assetsInclude: ['**/*.svg', '**/*.csv'],
+  assetsInclude: ['**/*.svg', '**/*.csv', '**/*.onnx', '**/*.wasm'],
 })

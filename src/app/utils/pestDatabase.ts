@@ -1,3 +1,5 @@
+import { AIInferenceResult, BoundingBoxDetection, PestClassId } from "../types/pestDetection";
+
 export interface PestDetectionResult {
   id: string;
   name: string;
@@ -11,6 +13,11 @@ export interface PestDetectionResult {
   organicTreatment: string;
   sensorCorrelation: string;
   sampleDescription: string;
+  isRealAI?: boolean;
+  inferenceTimeMs?: number;
+  detectedCount?: number;
+  classCounts?: Partial<Record<PestClassId, number>>;
+  detections?: BoundingBoxDetection[];
 }
 
 export const PEST_DATABASE: Record<string, PestDetectionResult> = {
@@ -170,3 +177,26 @@ export const PEST_DATABASE: Record<string, PestDetectionResult> = {
     sampleDescription: "Daun hijau segar bertekstur kencang tanpa noda gigitan hama.",
   },
 };
+
+export function buildDiagnosisFromDetection(
+  result: AIInferenceResult
+): PestDetectionResult | null {
+  if (!result.primaryClass) {
+    return null;
+  }
+
+  const base = PEST_DATABASE[result.primaryClass];
+  if (!base) {
+    return null;
+  }
+
+  return {
+    ...base,
+    confidence: Math.max(1, Math.min(99, Math.round(result.primaryConfidence * 100))),
+    isRealAI: true,
+    inferenceTimeMs: result.inferenceTimeMs,
+    detectedCount: result.detections.length,
+    classCounts: result.classCounts,
+    detections: result.detections,
+  };
+}

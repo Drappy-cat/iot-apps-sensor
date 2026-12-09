@@ -4,8 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "prepare:ort": "node scripts/copy-ort-wasm.mjs",
+    "predev": "npm run prepare:ort",
     "dev": "vite",
     "relay": "node backend/server.js",
+    "prebuild": "npm run prepare:ort",
     "build": "vite build"
   },
   "dependencies": {
@@ -20,6 +23,7 @@
     "lucide-react": "0.487.0",
     "motion": "12.23.24",
     "next-themes": "0.4.6",
+    "onnxruntime-web": "^1.31.1",
     "qrcode.react": "^4.2.0",
     "react-router": "7.13.0",
     "recharts": "2.15.2",

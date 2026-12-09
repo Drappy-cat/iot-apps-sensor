@@ -1,56 +1,66 @@
-# 🧅 ALLIUM SMART - IoT Smart Soil Moisture & pH Monitoring & Control System with Live Field Camera
+# 🧅 ALLIUM SMART - IoT Smart Soil Monitoring, Irrigation Control & AI Pest Vision
 
-[![React](https://img.shields.io/badge/React-18/19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.0-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Firebase](https://img.shields.io/badge/Firebase-Realtime_DB-FFA611?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com)
 [![Capacitor](https://img.shields.io/badge/Capacitor-v8.x-119EFF?style=flat-square&logo=capacitor&logoColor=white)](https://capacitorjs.com)
+[![YOLOv11s ONNX](https://img.shields.io/badge/AI_Vision-YOLOv11s_ONNX-16A34A?style=flat-square)](https://docs.ultralytics.com)
 
-Aplikasi multi-platform (**Web & Android APK**) untuk memantau (*monitoring*) dan mengendalikan (*controlling*) kualitas tanah secara cerdas dan *real-time* berbasis **Kelembaban Tanah (*Soil Moisture*)** dan **pH Tanah**, dilengkapi fitur **Akses Kamera Langsung di Lapangan** serta integrasi **Firebase Realtime Database**.
+Aplikasi multi-platform (**Web/Vercel & Android APK**) untuk memantau (*monitoring*) kualitas tanah secara *real-time*, mengendalikan irigasi (**Solenoid Valve**), merekam data offline di lapangan, serta mendeteksi **hama & penyakit daun secara langsung (on-device)** menggunakan model **YOLOv11s ONNX**.
 
 ---
 
 ## 🌾 Parameter Sensor yang Dipantau
 
-Aplikasi ini berfokus pada 2 parameter tanah paling esensial dalam pertanian presisi (*smart agriculture*):
+Aplikasi berfokus pada **4 indikator utama tanah** serta audit pemakaian air irigasi:
 
 | No | Parameter | Satuan | Rentang Normal | Fungsi |
 |:---:|:---|:---:|:---:|:---|
-| 1 | **Kelembaban Tanah (*Soil Moisture*)** | `%` | 50% – 80% | Menentukan kebutuhan penyiraman irigasi tetes |
-| 2 | **pH Tanah** | `pH` | 6.0 – 7.0 (Netral) | Keseimbangan keasaman / kebasaan tanah untuk penyerapan air |
+| 1 | **Kelembaban Tanah (*Soil Moisture*)** | `%` | 50% – 80% | Menentukan kebutuhan penyiraman irigasi tetes & kontrol Solenoid Valve |
+| 2 | **Suhu Tanah (*Soil Temperature*)** | `°C` | 20°C – 32°C | Pemantauan kondisi mikroklimat perakaran tanaman |
+| 3 | **pH Tanah** | `pH` | 6.0 – 7.0 (Netral) | Menjaga keseimbangan keasaman tanah untuk penyerapan hara |
+| 4 | **Nitrogen (N)** | `mg/kg` | 40 – 80 mg/kg | Evaluasi kecukupan unsur hara vegetatif tanaman |
 
 ---
 
-## ✨ Fitur Utama Aplikasi
+## 🔄 Arsitektur & Workflow Sistem
 
-1. **Dashboard Real-Time**:
-   - Hero card kelembaban & status pH tanah dengan animasi interaktif.
-   - Status koneksi Firebase Live vs Mode Simulasi.
-   - Kartu parameter terfokus: Kelembaban (%) dan pH Tanah dengan indikator status otomatis.
-   - Kontrol setpoint ambang batas kelembaban tanah.
-2. **Kamera Lapangan Langsung (*Live Field Camera*)**:
-   - Akses kamera perangkat/webcam langsung di lapangan (`facingMode: environment`).
-   - Switch kamera depan / belakang.
-   - Ambil foto sampel lapangan (*snapshot capture*) dengan cap watermark waktu dan parameter sensor real-time.
-   - Galeri dokumentasi foto lapangan dengan preview dan opsi unduh (*download*).
-3. **AI Transparansi Kesuburan Tanah**:
-   - Inferensi otomasi pompa irigasi tetes dan pengkondisi pH tanah.
-   - Rekomendasi tindakan agronomi otomatis (kapur dolomit untuk tanah asam, bahan organik untuk tanah basa).
-4. **Riwayat & Analitik Data (Recharts)**:
-   - Grafik area interaktif dengan pilihan mode: *Kelembaban & pH*, *Kelembaban Saja*, atau *pH Tanah Saja*.
-   - Filter rentang waktu: *Hari Ini*, *7 Hari*, *30 Hari*, dan *Rentang Kustom*.
-   - Ekspor data riwayat sensor ke format **CSV**.
-5. **Jadwal Otomasi**:
-   - Penjadwalan penyiraman dan pemberian pengkondisi pH tanah otomatis.
-6. **Akses Berbasis Peran (RBAC)**:
-   - `Admin`: Akses penuh konfigurasi sistem, Firebase, dan mode simulasi.
-   - `Operator`: Dapat mengubah setpoint dan melihat data analitik.
-   - `Viewer`: Mode pantau saja (*read-only*).
-7. **Integrasi Firebase Fleksibel**:
-   - Konfigurasi langsung via menu **Pengaturan** di aplikasi atau file `.env`.
-   - Otomatis beralih ke Mode Simulasi Realistis jika kredensial belum diisi, sehingga aplikasi selalu siap didemonstrasikan.
-7. **Mobile Ready (Capacitor)**:
-   - Tampilan frame mobile responsif, siap dikompilasi langsung menjadi aplikasi Android `.apk`.
+```text
+[Sensor Tanah Modbus RTU RS485] -> [MAX485] -> [Arduino Uno R3 / ESP32]
+      ├── Online (Wi-Fi/Cloud) ──> Firebase RTDB (sensor_npk & test_kalibrasi/readings)
+      │                                 │
+      │                                 ▼
+      └── Offline (USB Serial) ──> Web Serial API ──> IndexedDB ──> Auto-Sync ke Firebase
+                                        │
+                                        ▼
+                       [Aplikasi ALLIUM SMART (Web & Android)]
+                         ├── Dashboard Real-Time + Analisis Tanah & Kontrol Aktuator (/actuator_control)
+                         ├── Analitik 4 Indikator, Log Firebase & Solenoid Valve (Paginasi + CSV/PDF)
+                         └── Kamera AI Lapangan (Device Cam / ESP32-CAM / Upload Foto)
+                                 │
+                                 ▼
+                     [YOLOv11s ONNX Runtime Web (On-Device / Offline)]
+                       └── Bounding Box + 6 Kelas Hama/Penyakit + Rekomendasi Agronomi
+```
+
+### 1. Workflow Hardware & Sinkronisasi Data
+- **Firmware IoT:** [soil_sensor_modbus_serial.ino](arduino/soil_sensor_modbus_serial.ino) (Arduino Uno R3) dan [soil_sensor_esp32_firmware.ino](esp32/soil_sensor_esp32_firmware.ino) (ESP32) membaca sensor Modbus RS485 (Slave ID `4`, `4800 bps`) setiap `2.5 detik`.
+- **Mode Online:** Data dikirim ke Firebase Realtime Database (`sensor_npk` untuk live & `test_kalibrasi/readings` untuk log riwayat + Solenoid Valve).
+- **Mode Offline Lapangan:** Data USB Serial (`115200 bps`) dibaca melalui **Web Serial API** ([webSerialService.ts](src/app/services/webSerialService.ts)), disimpan ke **IndexedDB** ([indexedDbService.ts](src/app/services/indexedDbService.ts)), dan disinkronkan otomatis ke Firebase saat koneksi tersedia ([syncService.ts](src/app/services/syncService.ts)).
+
+### 2. Workflow Aplikasi & Navigasi
+- **Akses & RBAC:** SplashScreen → Login (akun / QR Scan) dengan peran `Admin`, `Operator`, dan `Viewer`.
+- **Dashboard (`/dashboard`):** Monitoring 4 indikator real-time, kontrol setpoint kelembaban & aktuator, serta **Kamera AI Lapangan** (mendukung kamera HP/webcam, ESP32-CAM MJPEG/WebSocket Relay, dan unggah foto).
+- **Analitik (`/analytics`):** Grafik 4 indikator tanah (Recharts), log pembacaan sensor (paginasi 20 baris), dan ekspor **CSV & PDF**.
+- **Jadwal & Log Valve (`/schedule`, `/valve-log`):** Jadwal otomasi dan riwayat sesi buka-tutup **Solenoid Valve** (durasi, debit air, delta volume).
+- **Offline (`/offline`), Notifikasi (`/notifications`), Pengaturan (`/settings`):** Perekaman USB lokal, peringatan ambang batas, dan konfigurasi Firebase/perangkat.
+
+### 3. Workflow AI Vision (YOLOv11s On-Device)
+- **Training Pipeline ([training/batch_training.py](training/batch_training.py)):** Menggabungkan 6 dataset Roboflow (`11.123` train / `1.582` valid / `1.352` test) ke 6 kelas utama dengan auto-resume checkpoint dan `GpuThermalGuard` (`<= 75°C`). Hasil 50 epoch: Precision `75.1%`, Recall `74.1%`, `mAP50: 74.54%`.
+- **Export ONNX ([training/export_onnx.py](training/export_onnx.py)):** Mengekspor `best.pt` menjadi `public/models/pest_yolo11s.onnx` (`opset=12`, `640×640`) beserta verifikasi paritas PyTorch vs ONNX.
+- **Inferensi On-Device ([pestInferenceService.ts](src/app/services/pestInferenceService.ts)):** Menjalankan model menggunakan `onnxruntime-web/wasm` dengan aset WASM lokal (`public/ort/`) sehingga **100% dapat berjalan offline di Web maupun Android Capacitor**.
+- **6 Kelas Deteksi:** `kutu_daun_aphids`, `ulat_grayak`, `daun_layu_fusarium`, `ulat_penggulung`, `kutu_kebul`, dan `tanaman_sehat` — terhubung langsung ke rekomendasi gejala, tindakan cepat, ramuan organik, dan korelasi sensor di [pestDatabase.ts](src/app/utils/pestDatabase.ts).
 
 ---
 
@@ -62,14 +72,20 @@ npm install
 ```
 
 ### 2. Jalankan Mode Pengembangan
+*(Script `predev` otomatis menyalin aset WASM ONNX ke `public/ort/`)*
 ```bash
 npm run dev
 ```
 Buka browser di `http://localhost:5173`.
 
-### 3. Build untuk Produksi
+### 3. Build untuk Produksi (Web / Vercel / Capacitor Android)
 ```bash
 npm run build
+```
+
+### 4. Export Ulang Model AI (Jika Melakukan Training Ulang)
+```bash
+python training/export_onnx.py
 ```
 
 ---
@@ -83,16 +99,13 @@ Sensor (ESP32 / NodeMCU) mengirimkan data dalam format JSON ke Firebase Realtime
     "moisture": 65.4,
     "temperature": 26.8,
     "ph": 6.7,
-    "ec": 1350,
     "nitrogen": 48,
-    "phosphorus": 35,
-    "potassium": 115,
     "timestamp": 1773302400000
   }
 }
 ```
 
-Di aplikasi, buka menu **Pengaturan** $\rightarrow$ **Integrasi Cloud Firebase**, masukkan `Database URL` dan `API Key` Firebase Anda, lalu klik **Simpan & Hubungkan**. Aplikasi akan otomatis mendengarkan data secara live!
+Di aplikasi, buka menu **Pengaturan** → **Integrasi Cloud Firebase**, masukkan `Database URL` dan `API Key` Firebase Anda, lalu klik **Simpan & Hubungkan**.
 
 ---
 

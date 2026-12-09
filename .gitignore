@@ -35,7 +35,9 @@ v[0-9]*.[0-9]*.[0-9]*.md
 # ML Training Environment, Datasets, Checkpoints & Exported Models
 dataset/
 dataset_merged/
-models/
+/models/
+public/ort/
+*.pt
 training/yolo11s-pose/
 training/runs/
 __pycache__/
